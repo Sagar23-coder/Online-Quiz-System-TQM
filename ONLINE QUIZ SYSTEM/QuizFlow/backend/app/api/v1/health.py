@@ -1,6 +1,7 @@
 """
 Health Check and System Diagnostics Endpoint.
 """
+import logging
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends
@@ -10,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_db
 from app.core.config import settings
 
+logger = logging.getLogger("quizflow.health")
 router = APIRouter()
 
 
@@ -21,8 +23,9 @@ def health_check(db: Session = Depends(get_db)):
     db_status = "healthy"
     try:
         db.execute(text("SELECT 1"))
-    except Exception as e:
-        db_status = f"unhealthy: {str(e)}"
+    except Exception:
+        logger.warning("API v1 health check database probe failed.")
+        db_status = "unhealthy"
 
     return {
         "status": "online" if db_status == "healthy" else "degraded",

@@ -2,6 +2,7 @@
 QuizFlow FastAPI Main Application.
 """
 import logging
+import re
 import time
 from contextlib import asynccontextmanager
 
@@ -21,9 +22,45 @@ logging.basicConfig(
 )
 logger = logging.getLogger("quizflow.app")
 
+_TOKEN_PATH_RE = re.compile(r"(/(?:quiz|attempt)/)([^/?\s]+)")
+
+
+def _redact_token_paths(value: str) -> str:
+    """Redact public quiz share tokens and student attempt tokens from logged paths."""
+    return _TOKEN_PATH_RE.sub(r"\1[REDACTED]", value)
+
+
+class _RedactTokenAccessFilter(logging.Filter):
+    """Sanitize Uvicorn access log records so public quiz and attempt tokens are never logged."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if isinstance(record.msg, str):
+            record.msg = _redact_token_paths(record.msg)
+        if isinstance(record.args, tuple):
+            record.args = tuple(
+                _redact_token_paths(arg) if isinstance(arg, str) else arg
+                for arg in record.args
+            )
+        elif isinstance(record.args, dict):
+            record.args = {
+                k: (_redact_token_paths(v) if isinstance(v, str) else v)
+                for k, v in record.args.items()
+            }
+        return True
+
+
+def _install_token_log_filter() -> None:
+    access_logger = logging.getLogger("uvicorn.access")
+    if not any(isinstance(f, _RedactTokenAccessFilter) for f in access_logger.filters):
+        access_logger.addFilter(_RedactTokenAccessFilter())
+
+
+_install_token_log_filter()
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    _install_token_log_filter()
     # Startup: Ensure database tables are created
     logger.info("Initializing database...")
     init_db()
@@ -89,7 +126,7 @@ async def log_requests(request: Request, call_next):
     logger.info(
         "%s %s -> %d (%.2fms)",
         request.method,
-        request.url.path,
+        _redact_token_paths(request.url.path),
         response.status_code,
         duration * 1000,
     )
@@ -138,8 +175,9 @@ def direct_health():
     db_status = "healthy"
     try:
         db.execute(text("SELECT 1"))
-    except Exception as e:
-        db_status = f"unhealthy: {str(e)}"
+    except Exception:
+        logger.warning("Health check database probe failed.")
+        db_status = "unhealthy"
     finally:
         db.close()
 
@@ -166,10 +204,11 @@ def readiness_probe():
             "database_latency_ms": latency_ms,
             "app": settings.PROJECT_NAME,
         }
-    except Exception as e:
+    except Exception:
+        logger.warning("Readiness probe database check failed.")
         return JSONResponse(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            content={"status": "not_ready", "error": str(e)},
+            content={"status": "not_ready", "database": "unavailable"},
         )
     finally:
         db.close()

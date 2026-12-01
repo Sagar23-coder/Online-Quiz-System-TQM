@@ -34,7 +34,7 @@ def apply_safe_migrations(db: Session) -> None:
         existing_tables = set(inspector.get_table_names())
 
         is_pg = db.bind.dialect.name == "postgresql"
-        timestamp_col = "TIMESTAMP" if is_pg else "DATETIME"
+        timestamp_col = "TIMESTAMP WITH TIME ZONE" if is_pg else "DATETIME"
         true_val = "TRUE" if is_pg else "1"
         false_val = "FALSE" if is_pg else "0"
 
@@ -95,16 +95,27 @@ def apply_safe_migrations(db: Session) -> None:
                     db.execute(text(f"ALTER TABLE quiz_attempts ADD COLUMN {col_name} {col_type}"))
                     db.commit()
 
-            # 2b. Ensure student_id is nullable in SQLite for guest participants
-            if not is_pg:
+            # 2b. Ensure student_id is nullable for guest participants (PostgreSQL & SQLite)
+            if is_pg:
+                try:
+                    cols_info = inspector.get_columns("quiz_attempts")
+                    student_id_col = next((col for col in cols_info if col["name"] == "student_id"), None)
+                    if student_id_col and student_id_col.get("nullable") is False:
+                        logger.info("Migrating schema: making quiz_attempts.student_id nullable in PostgreSQL...")
+                        db.execute(text("ALTER TABLE quiz_attempts ALTER COLUMN student_id DROP NOT NULL"))
+                        db.commit()
+                except Exception as ex:
+                    logger.warning("Notice adjusting quiz_attempts.student_id nullable in PostgreSQL: %s", ex)
+                    db.rollback()
+            else:
                 try:
                     pragma_info = db.execute(text("PRAGMA table_info(quiz_attempts)")).fetchall()
                     student_id_col = next((col for col in pragma_info if col[1] == "student_id"), None)
                     if student_id_col and student_id_col[3] == 1:  # notnull is 1
                         logger.info("Migrating schema: making quiz_attempts.student_id nullable in SQLite...")
                         db.execute(text("PRAGMA foreign_keys=OFF;"))
-                        db.execute(text("CREATE TABLE quiz_attempts_temp (id INTEGER PRIMARY KEY, student_id INTEGER, quiz_id INTEGER NOT NULL, start_time DATETIME NOT NULL, deadline_time DATETIME NOT NULL, end_time DATETIME, status VARCHAR(20) NOT NULL, score_obtained FLOAT NOT NULL, total_marks FLOAT NOT NULL, percentage FLOAT NOT NULL, is_passed BOOLEAN NOT NULL, created_at DATETIME NOT NULL, participant_name VARCHAR(100), participant_class VARCHAR(50), participant_section VARCHAR(50), participant_email VARCHAR(100), participant_phone VARCHAR(30), attempt_token VARCHAR(64), FOREIGN KEY(student_id) REFERENCES users(id) ON DELETE SET NULL, FOREIGN KEY(quiz_id) REFERENCES quizzes(id) ON DELETE CASCADE);"))
-                        db.execute(text("INSERT INTO quiz_attempts_temp SELECT id, student_id, quiz_id, start_time, deadline_time, end_time, status, score_obtained, total_marks, percentage, is_passed, created_at, participant_name, participant_class, participant_section, participant_email, participant_phone, attempt_token FROM quiz_attempts;"))
+                        db.execute(text("CREATE TABLE quiz_attempts_temp (id INTEGER PRIMARY KEY, student_id INTEGER, quiz_id INTEGER NOT NULL, start_time DATETIME NOT NULL, deadline_time DATETIME NOT NULL, end_time DATETIME, status VARCHAR(20) NOT NULL, score_obtained FLOAT NOT NULL, total_marks FLOAT NOT NULL, percentage FLOAT NOT NULL, is_passed BOOLEAN NOT NULL, created_at DATETIME NOT NULL, participant_name VARCHAR(100), participant_class VARCHAR(50), participant_section VARCHAR(50), participant_email VARCHAR(100), participant_phone VARCHAR(30), attempt_token VARCHAR(64), question_order_seed INTEGER DEFAULT 0, integrity_events TEXT, FOREIGN KEY(student_id) REFERENCES users(id) ON DELETE SET NULL, FOREIGN KEY(quiz_id) REFERENCES quizzes(id) ON DELETE CASCADE);"))
+                        db.execute(text("INSERT INTO quiz_attempts_temp SELECT id, student_id, quiz_id, start_time, deadline_time, end_time, status, score_obtained, total_marks, percentage, is_passed, created_at, participant_name, participant_class, participant_section, participant_email, participant_phone, attempt_token, question_order_seed, integrity_events FROM quiz_attempts;"))
                         db.execute(text("DROP TABLE quiz_attempts;"))
                         db.execute(text("ALTER TABLE quiz_attempts_temp RENAME TO quiz_attempts;"))
                         db.execute(text("CREATE INDEX IF NOT EXISTS ix_quiz_attempts_id ON quiz_attempts (id);"))
@@ -115,6 +126,7 @@ def apply_safe_migrations(db: Session) -> None:
                         db.commit()
                 except Exception as ex:
                     logger.warning("Notice adjusting quiz_attempts.student_id nullable: %s", ex)
+                    db.rollback()
 
             # Backfill participant_name and participant_email from users for historical attempts
             try:
@@ -125,7 +137,7 @@ def apply_safe_migrations(db: Session) -> None:
                 ))
                 db.commit()
             except Exception:
-                pass
+                db.rollback()
 
         # 3. Questions table column inspection (topic, difficulty, learning_objective, source)
         if "questions" in existing_tables:

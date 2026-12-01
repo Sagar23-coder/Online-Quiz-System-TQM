@@ -12,7 +12,22 @@ from app.models.audit_log import AuditLog
 
 logger = logging.getLogger("quizflow.audit")
 
-SENSITIVE_KEYS = {"password", "confirm_password", "token", "access_token", "hashed_password", "secret"}
+SENSITIVE_KEYS = {
+    "password",
+    "confirm_password",
+    "current_password",
+    "new_password",
+    "token",
+    "access_token",
+    "share_token",
+    "attempt_token",
+    "old_token",
+    "new_token",
+    "participant_token",
+    "hashed_password",
+    "secret",
+    "secret_key",
+}
 
 
 def _sanitize_payload(data: Any) -> Any:
@@ -20,7 +35,8 @@ def _sanitize_payload(data: Any) -> Any:
     if isinstance(data, dict):
         sanitized = {}
         for k, v in data.items():
-            if k.lower() in SENSITIVE_KEYS:
+            lower_k = k.lower()
+            if lower_k in SENSITIVE_KEYS or "token" in lower_k or "password" in lower_k or "secret" in lower_k:
                 sanitized[k] = "[REDACTED]"
             else:
                 sanitized[k] = _sanitize_payload(v)

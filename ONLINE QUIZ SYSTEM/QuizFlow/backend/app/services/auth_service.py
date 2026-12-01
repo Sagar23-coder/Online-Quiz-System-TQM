@@ -1,7 +1,7 @@
 """
 Authentication and User Service with Audit Logging and Multi-Role Registration.
 """
-from typing import Optional
+from typing import Any, Optional
 
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session

@@ -7,7 +7,7 @@ import io
 import random
 import string
 from datetime import datetime, timezone
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 
 from fastapi import HTTPException, status
 from sqlalchemy import func
@@ -902,7 +902,6 @@ class QuizService:
         if not is_admin and quiz.created_by_id != user_id:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied to another teacher's quiz.")
 
-        old_token = quiz.share_token
         quiz.share_token = secrets.token_urlsafe(16)
         db.commit()
         db.refresh(quiz)
@@ -913,7 +912,7 @@ class QuizService:
             user_id=user_id,
             resource_type="quiz",
             resource_id=quiz.id,
-            details={"old_token": old_token, "new_token": quiz.share_token},
+            details={"token_rotated": True},
         )
 
         share_url = f"{settings.PUBLIC_BASE_URL}/quiz/{quiz.share_token}"
