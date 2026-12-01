@@ -103,6 +103,37 @@ def add_question_to_bank(
     return QuestionBankService.add_item_to_bank(db, bank_id=bank_id, teacher_id=current_user.id, item_in=item_in)
 
 
+@router.put(
+    "/{bank_id}/questions/{item_id}",
+    response_model=QuestionBankItemResponse,
+    summary="Update a question inside a Question Bank",
+)
+def update_question_in_bank(
+    bank_id: int,
+    item_id: int,
+    item_in: QuestionBankItemUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_organizer),
+):
+    return QuestionBankService.update_item(
+        db, bank_id=bank_id, item_id=item_id, teacher_id=current_user.id, item_in=item_in
+    )
+
+
+@router.delete(
+    "/{bank_id}/questions/{item_id}",
+    summary="Delete a question from a Question Bank",
+)
+def delete_question_in_bank(
+    bank_id: int,
+    item_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_organizer),
+):
+    QuestionBankService.delete_item(db, bank_id=bank_id, item_id=item_id, teacher_id=current_user.id)
+    return {"message": "Question bank item deleted successfully", "item_id": item_id}
+
+
 @router.post(
     "/{bank_id}/import-to-quiz/{quiz_id}",
     summary="Import selected questions from Question Bank directly into an owned Quiz",

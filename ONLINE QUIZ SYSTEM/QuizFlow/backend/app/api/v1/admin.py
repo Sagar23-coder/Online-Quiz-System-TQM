@@ -147,7 +147,8 @@ def get_platform_reports(
     summary="List all quiz attempt results across students (Admin only)",
 )
 def list_all_results(
+    quiz_id: Optional[int] = Query(None, description="Optional quiz ID filter"),
     db: Session = Depends(get_db),
     current_admin: User = Depends(get_current_admin),
 ):
-    return AdminService.get_all_results(db)
+    return AdminService.get_all_results(db, quiz_id=quiz_id)

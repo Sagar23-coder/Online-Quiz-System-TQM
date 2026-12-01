@@ -86,8 +86,8 @@ def test_public_and_attempt_tokens_not_logged(client, caplog, db_session):
 
     # Verify backend request middleware logs do not contain token
     with caplog.at_level(logging.INFO, logger="quizflow"):
-        client.get(f"/api/v1/public/quiz/{fake_share_token}")
-        client.get(f"/api/v1/public/attempt/{fake_attempt_token}/result")
+        client.get(f"/api/v1/quiz/{fake_share_token}")
+        client.get(f"/api/v1/attempt/{fake_attempt_token}/result")
 
     quizflow_records = [rec for rec in caplog.records if rec.name.startswith("quizflow")]
     assert len(quizflow_records) >= 2

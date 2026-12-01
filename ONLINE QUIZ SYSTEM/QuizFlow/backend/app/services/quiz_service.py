@@ -864,7 +864,9 @@ class QuizService:
         return output.getvalue()
 
     @staticmethod
-    def get_or_create_share_link(db: Session, quiz_id: int, user_id: int, is_admin: bool = False) -> ShareQuizLinkResponse:
+    def get_or_create_share_link(
+        db: Session, quiz_id: int, user_id: int, is_admin: bool = False, base_url: Optional[str] = None
+    ) -> ShareQuizLinkResponse:
         import secrets
         quiz = db.query(Quiz).filter(Quiz.id == quiz_id).first()
         if not quiz:
@@ -878,7 +880,8 @@ class QuizService:
             db.commit()
             db.refresh(quiz)
 
-        share_url = f"{settings.PUBLIC_BASE_URL}/quiz/{quiz.share_token}"
+        resolved_base = (base_url or settings.PUBLIC_BASE_URL).rstrip("/")
+        share_url = f"{resolved_base}/quiz/{quiz.share_token}"
         return ShareQuizLinkResponse(
             quiz_id=quiz.id,
             title=quiz.title,
@@ -893,7 +896,9 @@ class QuizService:
         )
 
     @staticmethod
-    def regenerate_share_link(db: Session, quiz_id: int, user_id: int, is_admin: bool = False) -> ShareQuizLinkResponse:
+    def regenerate_share_link(
+        db: Session, quiz_id: int, user_id: int, is_admin: bool = False, base_url: Optional[str] = None
+    ) -> ShareQuizLinkResponse:
         import secrets
         quiz = db.query(Quiz).filter(Quiz.id == quiz_id).first()
         if not quiz:
@@ -915,7 +920,8 @@ class QuizService:
             details={"token_rotated": True},
         )
 
-        share_url = f"{settings.PUBLIC_BASE_URL}/quiz/{quiz.share_token}"
+        resolved_base = (base_url or settings.PUBLIC_BASE_URL).rstrip("/")
+        share_url = f"{resolved_base}/quiz/{quiz.share_token}"
         return ShareQuizLinkResponse(
             quiz_id=quiz.id,
             title=quiz.title,
@@ -930,7 +936,9 @@ class QuizService:
         )
 
     @staticmethod
-    def toggle_share_link(db: Session, quiz_id: int, user_id: int, is_admin: bool = False) -> ShareQuizLinkResponse:
+    def toggle_share_link(
+        db: Session, quiz_id: int, user_id: int, is_admin: bool = False, base_url: Optional[str] = None
+    ) -> ShareQuizLinkResponse:
         quiz = db.query(Quiz).filter(Quiz.id == quiz_id).first()
         if not quiz:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Quiz not found")
@@ -951,7 +959,8 @@ class QuizService:
             details={"is_active": quiz.is_share_link_active},
         )
 
-        share_url = f"{settings.PUBLIC_BASE_URL}/quiz/{quiz.share_token}" if quiz.share_token else ""
+        resolved_base = (base_url or settings.PUBLIC_BASE_URL).rstrip("/")
+        share_url = f"{resolved_base}/quiz/{quiz.share_token}" if quiz.share_token else ""
         return ShareQuizLinkResponse(
             quiz_id=quiz.id,
             title=quiz.title,

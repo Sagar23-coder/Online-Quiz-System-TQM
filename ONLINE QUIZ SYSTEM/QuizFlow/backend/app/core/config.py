@@ -6,7 +6,7 @@ import json
 import os
 import secrets
 from pathlib import Path
-from typing import List
+from typing import List, Optional
 
 from dotenv import load_dotenv
 
@@ -50,8 +50,26 @@ class Settings:
     def PUBLIC_BASE_URL(self) -> str:
         if self._public_base_url_env and "localhost" not in self._public_base_url_env and "127.0.0.1" not in self._public_base_url_env:
             return self._public_base_url_env
+        render_url = os.getenv("RENDER_EXTERNAL_URL", "").strip().rstrip("/")
+        if render_url:
+            return render_url
         port = os.getenv("PORT", "8000")
         return f"http://{get_network_ip()}:{port}"
+
+    def get_public_base_url(self, request_base_url: Optional[str] = None) -> str:
+        """Resolve public HTTPS base URL, preferring explicit env, Render env, then incoming request origin."""
+        if self._public_base_url_env and "localhost" not in self._public_base_url_env and "127.0.0.1" not in self._public_base_url_env:
+            return self._public_base_url_env
+        render_url = os.getenv("RENDER_EXTERNAL_URL", "").strip().rstrip("/")
+        if render_url:
+            return render_url
+        if request_base_url:
+            clean = request_base_url.strip().rstrip("/")
+            if clean and "localhost" not in clean and "127.0.0.1" not in clean:
+                if ".onrender.com" in clean and clean.startswith("http://"):
+                    clean = "https://" + clean[len("http://"):]
+                return clean
+        return self.PUBLIC_BASE_URL
 
     # Security
     SECRET_KEY: str = os.getenv("SECRET_KEY") or secrets.token_urlsafe(32)

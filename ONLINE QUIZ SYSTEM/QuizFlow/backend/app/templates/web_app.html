@@ -1,0 +1,3418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuizFlow 2.0 — Intelligent Assessment & Learning Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-input: #F8FAFC;
+      --bg-sidebar: #0F172A;
+      --sidebar-hover: #1E293B;
+      --sidebar-active: #4F46E5;
+      --sidebar-text: #94A3B8;
+      --primary: #4F46E5;
+      --primary-hover: #4338CA;
+      --primary-light: #EEF2FF;
+      --secondary: #3B82F6;
+      --secondary-hover: #2563EB;
+      --secondary-light: #EFF6FF;
+      --purple: #8B5CF6;
+      --purple-light: #F5F3FF;
+      --success: #10B981;
+      --success-bg: #ECFDF5;
+      --danger: #EF4444;
+      --danger-hover: #DC2626;
+      --danger-bg: #FEF2F2;
+      --warning: #F59E0B;
+      --warning-bg: #FFFBEB;
+      --info: #06B6D4;
+      --info-bg: #ECFEFF;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --text-dim: #94A3B8;
+      --border: #E2E8F0;
+      --radius: 12px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg-main); color: var(--text-main); min-height: 100vh; font-size: 14px; line-height: 1.5; }
+    body.high-contrast { background: #FFFFFF; color: #000000; }
+    body.high-contrast .card, body.high-contrast .kpi-card { border: 2px solid #000000 !important; box-shadow: none !important; }
+    .hidden { display: none !important; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(79, 70, 229, 0.45); outline-offset: 2px; }
+
+    /* Auth Screen */
+    .auth-wrapper { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; background: radial-gradient(circle at top right, #EEF2FF 0%, #F8FAFC 55%); }
+    .auth-card { width: 100%; max-width: 460px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 32px; box-shadow: var(--shadow-md); }
+    .auth-brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
+    .brand-mark { width: 36px; height: 36px; border-radius: 10px; background: var(--primary-light); color: var(--primary); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.15rem; }
+    .brand-mark.solid { background: var(--sidebar-active); color: #FFFFFF; width: 32px; height: 32px; font-size: 1rem; border-radius: 8px; }
+    .auth-title { font-size: 1.65rem; font-weight: 800; color: var(--text-main); }
+    .auth-sub { text-align: center; font-size: 0.84rem; color: var(--text-muted); margin-bottom: 20px; }
+    .seg-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #F1F5F9; padding: 4px; border-radius: 10px; gap: 4px; margin-bottom: 16px; }
+    .seg-tab { border: none; background: transparent; padding: 9px 12px; border-radius: 8px; font-weight: 700; font-size: 0.86rem; color: var(--text-main); cursor: pointer; transition: all .15s; }
+    .seg-tab.active { background: var(--primary); color: #FFFFFF; box-shadow: var(--shadow-sm); }
+    .student-strip { width: 100%; max-width: 460px; margin-top: 16px; background: #FFFFFF; border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+    /* App Shell */
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar { width: 244px; background: var(--bg-sidebar); color: #FFFFFF; display: flex; flex-direction: column; flex-shrink: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; z-index: 200; transition: transform .22s ease; }
+    .sidebar-brand { padding: 20px 18px 14px; }
+    .sidebar-logo-row { display: flex; align-items: center; gap: 10px; }
+    .sidebar-logo-text { font-size: 1.2rem; font-weight: 800; color: #FFFFFF; }
+    .sidebar-role-tag { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; color: var(--sidebar-text); margin-top: 6px; text-transform: uppercase; }
+    .nav-section-label { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; color: var(--sidebar-text); padding: 12px 18px 6px; text-transform: uppercase; }
+    .nav-list { padding: 0 12px; display: flex; flex-direction: column; gap: 3px; }
+    .nav-btn { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; border: none; background: transparent; color: var(--sidebar-text); font-size: 0.88rem; font-weight: 600; cursor: pointer; text-align: left; transition: all .15s; }
+    .nav-btn:hover { background: var(--sidebar-hover); color: #FFFFFF; }
+    .nav-btn.active { background: var(--sidebar-active); color: #FFFFFF; font-weight: 700; }
+    .sidebar-footer { margin-top: auto; padding: 14px 14px 18px; display: flex; flex-direction: column; gap: 6px; }
+    .ops-pill { background: #1E293B; border-radius: 8px; padding: 8px 10px; font-size: 0.75rem; font-weight: 700; color: var(--sidebar-text); display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
+    .ops-dot { color: var(--success); font-size: 0.85rem; }
+    .nav-btn.profile-btn { color: #F8FAFC; }
+    .nav-btn.logout-btn { color: #F87171; }
+    .nav-btn.logout-btn:hover { background: rgba(239, 68, 68, 0.14); color: #FCA5A5; }
+
+    .main-column { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .top-header { height: 60px; background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 0 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 150; }
+    .header-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+    .hamburger-btn { display: none; border: 1px solid var(--border); background: var(--bg-input); border-radius: 8px; width: 38px; height: 38px; align-items: center; justify-content: center; cursor: pointer; font-size: 1.15rem; color: var(--text-main); }
+    .search-wrap { position: relative; max-width: 340px; width: 100%; }
+    .search-wrap input { width: 100%; height: 38px; padding: 0 12px 0 34px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-input); font-size: 0.86rem; color: var(--text-main); }
+    .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 0.85rem; color: var(--text-muted); pointer-events: none; }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .icon-btn { height: 36px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-input); color: var(--text-main); font-weight: 700; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .icon-btn:hover { background: #E2E8F0; }
+    .icon-btn.has-unread { background: var(--danger-bg); color: var(--danger); border-color: #FECACA; }
+    .user-pill { display: flex; align-items: center; gap: 9px; padding: 4px 10px 4px 4px; border-radius: 999px; cursor: pointer; border: 1px solid transparent; transition: background .15s; }
+    .user-pill:hover { background: var(--bg-input); border-color: var(--border); }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--primary); color: #FFFFFF; font-weight: 800; font-size: 0.86rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .user-meta { line-height: 1.2; text-align: left; }
+    .user-meta .u-name { font-size: 0.84rem; font-weight: 700; color: var(--text-main); }
+    .user-meta .u-role { font-size: 0.7rem; color: var(--text-muted); }
+
+    .content-area { padding: 22px 24px 36px; max-width: 1440px; width: 100%; margin: 0 auto; }
+    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 190; }
+
+    @media (max-width: 1023px) {
+      .sidebar { position: fixed; left: 0; top: 0; bottom: 0; transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-backdrop.open { display: block; }
+      .hamburger-btn { display: inline-flex; }
+      .content-area { padding: 16px 14px 28px; }
+      .user-meta { display: none; }
+    }
+
+    /* Typography, Buttons, Cards, Forms */
+    .page-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    .page-title { font-size: 1.45rem; font-weight: 800; color: var(--text-main); }
+    .page-sub { font-size: 0.84rem; color: var(--text-muted); margin-top: 2px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border-radius: 8px; border: 1px solid transparent; font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all .15s; text-decoration: none; white-space: nowrap; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: var(--secondary); color: #FFFFFF; }
+    .btn-secondary:hover:not(:disabled) { background: var(--secondary-hover); }
+    .btn-success { background: var(--success); color: #FFFFFF; }
+    .btn-success:hover:not(:disabled) { background: #059669; }
+    .btn-warning { background: var(--warning); color: #FFFFFF; }
+    .btn-warning:hover:not(:disabled) { background: #D97706; }
+    .btn-danger { background: var(--danger); color: #FFFFFF; }
+    .btn-danger:hover:not(:disabled) { background: var(--danger-hover); }
+    .btn-info { background: #0EA5E9; color: #FFFFFF; }
+    .btn-info:hover:not(:disabled) { background: #0284C7; }
+    .btn-ghost { background: var(--bg-card); color: var(--text-main); border-color: var(--border); }
+    .btn-ghost:hover:not(:disabled) { background: #F1F5F9; }
+    .btn-soft { background: var(--primary-light); color: var(--primary); }
+    .btn-soft:hover:not(:disabled) { background: #E0E7FF; }
+    .btn-sm { padding: 6px 11px; font-size: 0.78rem; border-radius: 6px; }
+    .btn-full { width: 100%; padding: 11px 16px; font-size: 0.92rem; }
+
+    .hero-banner { background: #1E1B4B; color: #FFFFFF; border-radius: 14px; padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
+    .hero-banner h2 { font-size: 1.12rem; font-weight: 800; }
+    .hero-banner p { font-size: 0.82rem; color: #C7D2FE; margin-top: 3px; }
+    .health-chip { background: #312E81; color: #34D399; padding: 7px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; }
+
+    .kpi-grid-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+    @media (max-width: 1280px) { .kpi-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 900px) { .kpi-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .kpi-grid-6, .kpi-grid-4 { grid-template-columns: 1fr; } }
+
+    .kpi-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 15px 16px; box-shadow: var(--shadow-sm); cursor: pointer; transition: transform .15s, border-color .15s; }
+    .kpi-card:hover { transform: translateY(-2px); border-color: #CBD5E1; }
+    .kpi-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .kpi-label { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
+    .kpi-icon { width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: #FFFFFF; font-size: 0.95rem; }
+    .kpi-val { font-size: 1.6rem; font-weight: 800; color: var(--text-main); line-height: 1.1; }
+    .kpi-sub { font-size: 0.74rem; font-weight: 600; color: var(--text-muted); margin-top: 5px; }
+
+    .grid-2-col { display: grid; grid-template-columns: 1.75fr 1fr; gap: 16px; margin-bottom: 18px; }
+    .grid-equal-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
+    @media (max-width: 960px) { .grid-2-col, .grid-equal-2 { grid-template-columns: 1fr; } }
+
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow-sm); margin-bottom: 16px; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .card-title { font-size: 1.02rem; font-weight: 800; color: var(--text-main); }
+
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; }
+    .badge-success { background: var(--success-bg); color: #047857; }
+    .badge-danger { background: var(--danger-bg); color: #B91C1C; }
+    .badge-warning { background: var(--warning-bg); color: #B45309; }
+    .badge-primary { background: var(--primary-light); color: var(--primary); }
+    .badge-purple { background: var(--purple-light); color: #6D28D9; }
+    .badge-neutral { background: #F1F5F9; color: #475569; }
+
+    .filter-bar { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill-tab { border: 1px solid var(--border); background: var(--bg-input); color: var(--text-main); padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .pill-tab.active { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    th { text-align: left; font-size: 0.72rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; background: #F8FAFC; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    td { padding: 11px 12px; border-bottom: 1px solid #F1F5F9; font-size: 0.85rem; vertical-align: middle; }
+    tr:hover td { background: #FAFAFA; }
+
+    .quiz-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+    .quiz-card-info { flex: 1; min-width: 260px; }
+    .quiz-card-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; max-width: 340px; }
+    @media (max-width: 720px) { .quiz-card-actions { max-width: 100%; justify-content: flex-start; } }
+    .meta-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .meta-chip { background: var(--bg-input); border: 1px solid var(--border); padding: 4px 9px; border-radius: 6px; font-size: 0.76rem; font-weight: 600; color: var(--text-main); }
+
+    .form-group { margin-bottom: 13px; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .form-row-2 { grid-template-columns: 1fr; } }
+    .form-label { display: block; font-size: 0.8rem; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    .form-input, .form-select, .form-textarea { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1.5px solid var(--border); background: #FFFFFF; font-size: 0.88rem; color: var(--text-main); }
+    .form-input:disabled { background: #F1F5F9; color: var(--text-muted); }
+    .form-textarea { min-height: 80px; resize: vertical; }
+    .pwd-wrap { display: flex; gap: 6px; }
+    .pwd-wrap input { flex: 1; }
+
+    .alert { padding: 10px 14px; border-radius: 8px; font-size: 0.84rem; font-weight: 600; margin-bottom: 12px; }
+    .alert-danger { background: var(--danger-bg); color: #991B1B; border: 1px solid #FECACA; }
+    .alert-success { background: var(--success-bg); color: #065F46; border: 1px solid #A7F3D0; }
+    .alert-info { background: var(--primary-light); color: #3730A3; border: 1px solid #C7D2FE; }
+    .alert-warning { background: var(--warning-bg); color: #92400E; border: 1px solid #FDE68A; }
+
+    /* Modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(3px); z-index: 500; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 680px; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 20px 35px rgba(15, 23, 42, 0.25); }
+    .modal-card.wide { max-width: 960px; }
+    .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .modal-title { font-size: 1.08rem; font-weight: 800; color: var(--text-main); }
+    .modal-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
+    .modal-footer { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+    /* Question Cards & Options */
+    .q-opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+    @media (max-width: 600px) { .q-opt-grid { grid-template-columns: 1fr; } }
+    .q-opt-box { padding: 8px 12px; border-radius: 8px; background: var(--bg-input); border: 1px solid var(--border); font-size: 0.84rem; }
+    .q-opt-box.is-correct { background: var(--success-bg); border-color: #A7F3D0; color: #065F46; font-weight: 700; }
+
+    .feed-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid #F1F5F9; }
+    .feed-item:last-child { border-bottom: none; }
+    .progress-bar-track { height: 8px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin-top: 5px; }
+    .progress-bar-fill { height: 100%; border-radius: 999px; transition: width .3s ease; }
+
+    .toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 999; display: flex; flex-direction: column; gap: 8px; max-width: 360px; }
+    .toast { background: #0F172A; color: #FFFFFF; padding: 12px 16px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; box-shadow: var(--shadow-md); display: flex; align-items: center; gap: 8px; }
+    .toast.success { background: #065F46; }
+    .toast.error { background: #991B1B; }
+  </style>
+</head>
+<body>
+  <!-- AUTH VIEW -->
+  <div id="auth-screen" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="brand-mark">✦</span>
+        <span class="auth-title">QuizFlow</span>
+      </div>
+      <p class="auth-sub">Enterprise Assessment &amp; Examination Suite</p>
+
+      <div class="seg-tabs" role="tablist">
+        <button type="button" id="tab-login" class="seg-tab active" role="tab" aria-selected="true">Sign In</button>
+        <button type="button" id="tab-register" class="seg-tab" role="tab" aria-selected="false">Create Teacher Account</button>
+      </div>
+
+      <div id="auth-alert" class="alert hidden" role="alert"></div>
+
+      <!-- Sign In Form -->
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label" for="login-email">Email Address</label>
+          <input class="form-input" id="login-email" type="email" placeholder="name@example.com" required autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-password">Password</label>
+          <div class="pwd-wrap">
+            <input class="form-input" id="login-password" type="password" placeholder="Enter your password" required autocomplete="current-password">
+            <button type="button" class="btn btn-ghost" onclick="togglePwd('login-password', this)" aria-label="Toggle password visibility">👁️</button>
+          </div>
+        </div>
+        <button id="login-submit-btn" type="submit" class="btn btn-primary btn-full">Sign In to QuizFlow →</button>
+      </form>
+
+      <!-- Register Teacher Form -->
+      <form id="register-form" class="hidden">
+        <div class="alert alert-info">
+          <strong>✦ Creating an Organizer (Teacher) Account</strong><br>
+          <span style="font-weight:500;">Students access quizzes via a shared link or live PIN — no student login required.</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-name">Full Name</label>
+          <input class="form-input" id="reg-name" type="text" placeholder="e.g. Jane Doe" required minlength="2">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-email">Email Address</label>
+          <input class="form-input" id="reg-email" type="email" placeholder="name@example.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-password">Password</label>
+          <div class="pwd-wrap">
+            <input class="form-input" id="reg-password" type="password" placeholder="8+ chars, upper, lower, digit, symbol" required minlength="8">
+            <button type="button" class="btn btn-ghost" onclick="togglePwd('reg-password', this)" aria-label="Toggle password visibility">👁️</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-confirm">Confirm Password</label>
+          <div class="pwd-wrap">
+            <input class="form-input" id="reg-confirm" type="password" placeholder="Re-enter password" required minlength="8">
+            <button type="button" class="btn btn-ghost" onclick="togglePwd('reg-confirm', this)" aria-label="Toggle confirm password visibility">👁️</button>
+          </div>
+        </div>
+        <button id="reg-submit-btn" type="submit" class="btn btn-primary btn-full">Create Teacher Account →</button>
+      </form>
+    </div>
+
+    <div class="student-strip">
+      <div>
+        <div style="font-weight:800;font-size:0.88rem;">Joining a Live Classroom Quiz?</div>
+        <div style="font-size:0.78rem;color:var(--text-muted);">Students participate using a PIN or shared link.</div>
+      </div>
+      <a href="/live" class="btn btn-soft btn-sm">⚡ Join Live Session</a>
+    </div>
+  </div>
+
+  <!-- AUTHENTICATED APP SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleMobileSidebar(false)"></div>
+    <aside id="sidebar" class="sidebar" aria-label="Workspace Navigation">
+      <div class="sidebar-brand">
+        <div class="sidebar-logo-row">
+          <span class="brand-mark solid">✦</span>
+          <span class="sidebar-logo-text">QuizFlow</span>
+        </div>
+        <div id="sidebar-role-title" class="sidebar-role-tag">TEACHER PANEL</div>
+      </div>
+
+      <div id="sidebar-nav-container"></div>
+
+      <div class="sidebar-footer">
+        <div class="ops-pill">
+          <span class="ops-dot">●</span>
+          <span id="sidebar-ops-label">All Systems Operational</span>
+        </div>
+        <button type="button" class="nav-btn profile-btn" onclick="openProfileModal()">👤 <span>My Profile</span></button>
+        <button type="button" class="nav-btn logout-btn" onclick="logoutUser()">🚪 <span>Sign Out</span></button>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="top-header">
+        <div class="header-left">
+          <button type="button" class="hamburger-btn" onclick="toggleMobileSidebar(true)" aria-label="Open navigation menu">☰</button>
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input id="global-search" type="search" placeholder="Search quizzes, users, submissions..." aria-label="Global search">
+          </div>
+        </div>
+        <div class="header-right">
+          <button type="button" id="contrast-btn" class="icon-btn" onclick="toggleHighContrast()" title="Toggle High Contrast (WCAG 2.2 AA)">Aa</button>
+          <button type="button" id="notif-btn" class="icon-btn" onclick="openNotificationsModal()" aria-label="Notifications">🔔 <span id="notif-count">0</span></button>
+          <button type="button" class="user-pill" onclick="openProfileModal()" style="background:transparent;">
+            <span id="header-avatar" class="avatar">U</span>
+            <span class="user-meta">
+              <div id="header-user-name" class="u-name">User</div>
+              <div id="header-user-role" class="u-role">Role</div>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <main id="main-content" class="content-area"></main>
+    </div>
+  </div>
+
+  <!-- GENERIC MODAL -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div id="modal-card" class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title" class="modal-title">Modal</h3>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal()" aria-label="Close modal">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-footer" class="modal-footer hidden"></div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script>
+    const API_BASE = '/api/v1';
+    const appState = {
+      token: localStorage.getItem('quizflow_token') || '',
+      user: null,
+      activeView: 'dashboard',
+      searchQuery: '',
+      admin: {
+        stats: null,
+        quizzes: [],
+        quizFilter: 'All',
+        users: [],
+        userFilter: 'All',
+        results: [],
+        resultFilter: 'All',
+        auditLogs: [],
+        reports: null,
+      },
+      organizer: {
+        stats: null,
+        quizzes: [],
+        quizFilter: 'All',
+        results: [],
+        resultQuizId: '',
+        resultFilter: 'All Submissions',
+        banks: [],
+        activeBank: null,
+        liveSession: null,
+        livePollTimer: null,
+      },
+      questionEditor: {
+        quiz: null,
+        questions: [],
+      },
+      notifications: [],
+      unreadNotifs: 0,
+    };
+
+    // ==================== UTILITIES & API ====================
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function fmtDate(val) {
+      if (!val) return '—';
+      const s = String(val).replace('T', ' ');
+      return s.includes('.') ? s.split('.')[0] : s.slice(0, 16);
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3800);
+    }
+
+    function togglePwd(id, btn) {
+      const input = document.getElementById(id);
+      if (!input) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = '🔒';
+      } else {
+        input.type = 'password';
+        btn.textContent = '👁️';
+      }
+    }
+
+    function toggleHighContrast() {
+      const enabled = document.body.classList.toggle('high-contrast');
+      localStorage.setItem('quizflow_hc', enabled ? '1' : '0');
+      showToast(enabled ? 'High Contrast enabled (WCAG 2.2 AA)' : 'Standard theme restored');
+    }
+
+    function toggleMobileSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('open', open);
+      document.getElementById('sidebar-backdrop').classList.toggle('open', open);
+    }
+
+    async function api(path, options = {}) {
+      const headers = options.headers ? { ...options.headers } : {};
+      if (!(options.body instanceof FormData) && !headers['Content-Type']) {
+        headers['Content-Type'] = 'application/json';
+      }
+      if (appState.token) {
+        headers['Authorization'] = `Bearer ${appState.token}`;
+      }
+      const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+      const contentType = res.headers.get('content-type') || '';
+      let data = null;
+      if (contentType.includes('application/json')) {
+        data = await res.json();
+      } else {
+        data = await res.text();
+      }
+      if (!res.ok) {
+        if (res.status === 401 && appState.token && path !== '/auth/login') {
+          logoutUser(false);
+          showToast('Session expired. Please sign in again.', 'error');
+        }
+        const msg = (data && data.detail) ? data.detail : (typeof data === 'string' && data ? data : `Request failed (${res.status})`);
+        throw new Error(msg);
+      }
+      return data;
+    }
+
+    function openModal(title, bodyHtml, footerHtml = '', wide = false) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      const footer = document.getElementById('modal-footer');
+      if (footerHtml) {
+        footer.innerHTML = footerHtml;
+        footer.classList.remove('hidden');
+      } else {
+        footer.innerHTML = '';
+        footer.classList.add('hidden');
+      }
+      document.getElementById('modal-card').classList.toggle('wide', wide);
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+      document.getElementById('modal-body').innerHTML = '';
+      if (appState.organizer.livePollTimer && appState.activeView !== 'live') {
+        clearInterval(appState.organizer.livePollTimer);
+        appState.organizer.livePollTimer = null;
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !document.getElementById('modal-overlay').classList.contains('hidden')) {
+        closeModal();
+      }
+    });
+
+    // ==================== AUTH FLOW ====================
+    document.getElementById('tab-login').addEventListener('click', () => switchAuthTab('login'));
+    document.getElementById('tab-register').addEventListener('click', () => switchAuthTab('register'));
+
+    function switchAuthTab(mode) {
+      const alertBox = document.getElementById('auth-alert');
+      alertBox.classList.add('hidden');
+      const isLogin = mode === 'login';
+      document.getElementById('tab-login').classList.toggle('active', isLogin);
+      document.getElementById('tab-register').classList.toggle('active', !isLogin);
+      document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+      document.getElementById('register-form').classList.toggle('hidden', isLogin);
+    }
+
+    function showAuthAlert(msg, isSuccess = false) {
+      const el = document.getElementById('auth-alert');
+      el.className = `alert ${isSuccess ? 'alert-success' : 'alert-danger'}`;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('login-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Signing in…';
+      document.getElementById('auth-alert').classList.add('hidden');
+      try {
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value;
+        const data = await api('/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email, password })
+        });
+        appState.token = data.access_token;
+        appState.user = data.user;
+        localStorage.setItem('quizflow_token', data.access_token);
+        enterWorkspace();
+      } catch (err) {
+        showAuthAlert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In to QuizFlow →';
+      }
+    });
+
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('reg-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Creating Account…';
+      document.getElementById('auth-alert').classList.add('hidden');
+      try {
+        const full_name = document.getElementById('reg-name').value.trim();
+        const email = document.getElementById('reg-email').value.trim();
+        const password = document.getElementById('reg-password').value;
+        const confirm_password = document.getElementById('reg-confirm').value;
+        if (password !== confirm_password) {
+          throw new Error('Passwords do not match.');
+        }
+        await api('/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({ full_name, email, password, confirm_password, role: 'organizer' })
+        });
+        switchAuthTab('login');
+        document.getElementById('login-email').value = email;
+        showAuthAlert('Teacher account created! Please sign in with your password.', true);
+      } catch (err) {
+        showAuthAlert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Create Teacher Account →';
+      }
+    });
+
+    function logoutUser(showMsg = true) {
+      if (appState.organizer.livePollTimer) {
+        clearInterval(appState.organizer.livePollTimer);
+        appState.organizer.livePollTimer = null;
+      }
+      appState.token = '';
+      appState.user = null;
+      localStorage.removeItem('quizflow_token');
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      if (showMsg) showToast('Signed out successfully');
+    }
+
+    async function bootSession() {
+      if (localStorage.getItem('quizflow_hc') === '1') {
+        document.body.classList.add('high-contrast');
+      }
+      if (!appState.token) return;
+      try {
+        appState.user = await api('/auth/me');
+        enterWorkspace();
+      } catch (_) {
+        localStorage.removeItem('quizflow_token');
+        appState.token = '';
+      }
+    }
+
+    function enterWorkspace() {
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      updateHeaderIdentity();
+      buildSidebar();
+      checkSystemStatus();
+      loadNotifications();
+      const role = (appState.user.role || '').toLowerCase();
+      if (role === 'admin') {
+        navigate('dashboard');
+      } else if (role === 'organizer') {
+        navigate('dashboard');
+      } else {
+        navigate('participant');
+      }
+    }
+
+    function updateHeaderIdentity() {
+      const u = appState.user || {};
+      const name = u.full_name || 'User';
+      const role = (u.role || 'organizer').toLowerCase();
+      document.getElementById('header-avatar').textContent = name[0].toUpperCase();
+      document.getElementById('header-avatar').style.background = role === 'admin' ? 'var(--purple)' : 'var(--secondary)';
+      document.getElementById('header-user-name').textContent = name;
+      document.getElementById('header-user-role').textContent = role === 'admin' ? 'System Administrator' : (role === 'organizer' ? 'Quiz Organizer' : 'Participant');
+    }
+
+    function buildSidebar() {
+      const role = (appState.user.role || '').toLowerCase();
+      const nav = document.getElementById('sidebar-nav-container');
+      const titleEl = document.getElementById('sidebar-role-title');
+      if (role === 'admin') {
+        titleEl.textContent = 'ADMIN PANEL';
+        nav.innerHTML = `
+          <div class="nav-section-label">MAIN</div>
+          <div class="nav-list">
+            <button type="button" class="nav-btn" data-view="dashboard" onclick="navigate('dashboard')">📊 <span>Dashboard</span></button>
+            <button type="button" class="nav-btn" data-view="quizzes" onclick="navigate('quizzes')">📝 <span>Exams &amp; Quizzes</span></button>
+            <button type="button" class="nav-btn" data-view="students" onclick="navigate('students')">👥 <span>User Management</span></button>
+          </div>
+          <div class="nav-section-label">MANAGEMENT</div>
+          <div class="nav-list">
+            <button type="button" class="nav-btn" data-view="results" onclick="navigate('results')">📈 <span>Results Database</span></button>
+            <button type="button" class="nav-btn" data-view="reports" onclick="navigate('reports')">🛡️ <span>Reports &amp; Audit Logs</span></button>
+            <button type="button" class="nav-btn" data-view="settings" onclick="navigate('settings')">⚙️ <span>System Settings</span></button>
+          </div>
+        `;
+      } else if (role === 'organizer') {
+        titleEl.textContent = 'TEACHER PANEL';
+        nav.innerHTML = `
+          <div class="nav-section-label">MAIN</div>
+          <div class="nav-list">
+            <button type="button" class="nav-btn" data-view="dashboard" onclick="navigate('dashboard')">📊 <span>Teacher Dashboard</span></button>
+            <button type="button" class="nav-btn" data-view="quizzes" onclick="navigate('quizzes')">📝 <span>My Quizzes</span></button>
+            <button type="button" class="nav-btn" data-view="banks" onclick="navigate('banks')">📚 <span>Question Bank</span></button>
+            <button type="button" class="nav-btn" data-view="ai" onclick="navigate('ai')">🤖 <span>AI Studio &amp; Tools</span></button>
+            <button type="button" class="nav-btn" data-view="live" onclick="navigate('live')">⚡ <span>Live Quizzes</span></button>
+            <button type="button" class="nav-btn" data-view="results" onclick="navigate('results')">📈 <span>Student Submissions</span></button>
+            <button type="button" class="nav-btn" data-view="create" onclick="openCreateQuizModal()">➕ <span>Create New Quiz</span></button>
+          </div>
+        `;
+      } else {
+        titleEl.textContent = 'PARTICIPANT';
+        nav.innerHTML = `
+          <div class="nav-section-label">ASSESSMENT</div>
+          <div class="nav-list">
+            <button type="button" class="nav-btn active" data-view="participant" onclick="navigate('participant')">🌐 <span>Student Access</span></button>
+          </div>
+        `;
+      }
+    }
+
+    async function checkSystemStatus() {
+      try {
+        const h = await api('/health');
+        const lbl = document.getElementById('sidebar-ops-label');
+        lbl.textContent = h.database === 'healthy' ? 'All Systems Operational' : 'Database Degraded';
+      } catch (_) {}
+    }
+
+    async function loadNotifications() {
+      try {
+        const role = (appState.user?.role || '').toLowerCase();
+        let items = [];
+        if (role === 'admin') {
+          const logs = await api('/admin/audit-logs?limit=8');
+          items = logs.map((l) => ({
+            icon: '🛡️',
+            title: l.action,
+            desc: l.user_email ? `Actor: ${l.user_email} (${l.resource_type || 'system'})` : (l.resource_type || 'Platform Event'),
+            time: fmtDate(l.created_at)
+          }));
+        } else if (role === 'organizer') {
+          const results = await api('/organizer/results');
+          items = results.slice(0, 8).map((r) => ({
+            icon: r.is_passed ? '✅' : '📝',
+            title: `${r.student_name} submitted ${r.quiz_title}`,
+            desc: `Score: ${r.score_obtained}/${r.total_marks} (${r.percentage}%)`,
+            time: fmtDate(r.end_time || r.start_time)
+          }));
+        }
+        appState.notifications = items;
+        const lastSeen = Number(localStorage.getItem('quizflow_notif_seen') || '0');
+        appState.unreadNotifs = Math.max(0, items.length - lastSeen);
+        updateNotifBadge();
+      } catch (_) {}
+    }
+
+    function updateNotifBadge() {
+      const btn = document.getElementById('notif-btn');
+      const cnt = document.getElementById('notif-count');
+      cnt.textContent = appState.unreadNotifs;
+      btn.classList.toggle('has-unread', appState.unreadNotifs > 0);
+    }
+
+    function openNotificationsModal() {
+      const items = appState.notifications;
+      const listHtml = items.length
+        ? items.map((n) => `
+          <div class="feed-item">
+            <span style="font-size:1.15rem;">${n.icon}</span>
+            <div style="flex:1;">
+              <div style="font-weight:700;font-size:0.86rem;">${esc(n.title)}</div>
+              <div style="font-size:0.8rem;color:var(--text-muted);">${esc(n.desc)}</div>
+              <div style="font-size:0.72rem;color:var(--text-dim);margin-top:2px;">${esc(n.time)}</div>
+            </div>
+          </div>
+        `).join('')
+        : '<p style="color:var(--text-muted);text-align:center;padding:24px;">No recent activity notifications.</p>';
+
+      openModal(
+        '🔔 Notifications & Activity',
+        listHtml,
+        `<button type="button" class="btn btn-soft" onclick="markAllNotifsRead()">✓ Mark All Read</button>
+         <button type="button" class="btn btn-primary" onclick="closeModal()">Close</button>`
+      );
+    }
+
+    function markAllNotifsRead() {
+      localStorage.setItem('quizflow_notif_seen', String(appState.notifications.length));
+      appState.unreadNotifs = 0;
+      updateNotifBadge();
+      closeModal();
+      showToast('All notifications marked as read', 'success');
+    }
+
+    document.getElementById('global-search').addEventListener('input', (e) => {
+      appState.searchQuery = e.target.value.trim().toLowerCase();
+      rerenderActiveFilter();
+    });
+
+    function rerenderActiveFilter() {
+      const role = (appState.user?.role || '').toLowerCase();
+      if (appState.activeView === 'quizzes') {
+        role === 'admin' ? renderAdminQuizzesList() : renderOrganizerQuizzesList();
+      } else if (appState.activeView === 'students' && role === 'admin') {
+        renderAdminUsersRows();
+      } else if (appState.activeView === 'results') {
+        role === 'admin' ? renderAdminResultsRows() : renderOrganizerResultsRows();
+      } else if (appState.activeView === 'dashboard') {
+        role === 'admin' ? renderAdminDashboard() : renderOrganizerDashboard();
+      }
+    }
+
+    async function navigate(viewKey, opts = {}) {
+      appState.activeView = viewKey;
+      toggleMobileSidebar(false);
+      document.querySelectorAll('#sidebar-nav-container .nav-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.view === viewKey);
+      });
+      if (viewKey !== 'live' && appState.organizer.livePollTimer) {
+        clearInterval(appState.organizer.livePollTimer);
+        appState.organizer.livePollTimer = null;
+      }
+
+      const role = (appState.user?.role || '').toLowerCase();
+      if (viewKey === 'participant') {
+        renderParticipantView();
+        return;
+      }
+      if (viewKey === 'questions' && opts.quiz) {
+        await loadAndRenderQuestionEditor(opts.quiz);
+        return;
+      }
+
+      if (role === 'admin') {
+        if (viewKey === 'dashboard') await loadAdminDashboard();
+        else if (viewKey === 'quizzes') await loadAdminQuizzes();
+        else if (viewKey === 'students') await loadAdminUsers();
+        else if (viewKey === 'results') await loadAdminResults();
+        else if (viewKey === 'reports') await loadAdminReportsAndLogs();
+        else if (viewKey === 'settings') await loadAdminSettings();
+      } else if (role === 'organizer') {
+        if (viewKey === 'dashboard') await loadOrganizerDashboard();
+        else if (viewKey === 'quizzes') await loadOrganizerQuizzes();
+        else if (viewKey === 'banks') await loadQuestionBanks();
+        else if (viewKey === 'ai') await renderAIStudio();
+        else if (viewKey === 'live') await loadLiveQuizHost(opts.quizId);
+        else if (viewKey === 'results') await loadOrganizerResults(opts.quizId || '');
+      }
+    }
+
+    // ==================== SVG CHART HELPERS (REAL DATA) ====================
+    function renderLineChartSVG(overview) {
+      if (!overview || !overview.length) {
+        return '<p style="color:var(--text-muted);padding:28px;text-align:center;">No 7-day activity data recorded yet.</p>';
+      }
+      const w = 620, h = 210, padL = 36, padR = 16, padT = 20, padB = 34;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const maxVal = Math.max(4, ...overview.map((d) => Math.max(d.attempts || 0, d.quizzes || 0)));
+
+      const getPts = (key) => overview.map((d, i) => {
+        const x = padL + (overview.length > 1 ? (i / (overview.length - 1)) * plotW : plotW / 2);
+        const y = padT + plotH - ((d[key] || 0) / maxVal) * plotH;
+        return { x: x.toFixed(1), y: y.toFixed(1), val: d[key] || 0, label: d.date };
+      });
+      const qPts = getPts('quizzes');
+      const aPts = getPts('attempts');
+      const toLine = (pts) => pts.map((p) => `${p.x},${p.y}`).join(' ');
+
+      const gridLines = [0, 0.25, 0.5, 0.75, 1].map((frac) => {
+        const y = (padT + plotH - frac * plotH).toFixed(1);
+        const v = Math.round(frac * maxVal);
+        return `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#E2E8F0" stroke-dasharray="3,3" />
+                <text x="${padL - 6}" y="${Number(y) + 4}" text-anchor="end" font-size="10" fill="#94A3B8">${v}</text>`;
+      }).join('');
+
+      const xLabels = qPts.map((p) => `<text x="${p.x}" y="${h - 10}" text-anchor="middle" font-size="10" fill="#64748B">${esc(p.label)}</text>`).join('');
+      const dotsA = aPts.map((p) => `<circle cx="${p.x}" cy="${p.y}" r="4" fill="#8B5CF6"><title>${esc(p.label)}: ${p.val} attempts</title></circle>`).join('');
+      const dotsQ = qPts.map((p) => `<circle cx="${p.x}" cy="${p.y}" r="4" fill="#3B82F6"><title>${esc(p.label)}: ${p.val} quizzes</title></circle>`).join('');
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;" aria-label="7-day quiz activity line chart">
+          ${gridLines}
+          <polyline fill="none" stroke="#8B5CF6" stroke-width="2.5" points="${toLine(aPts)}" />
+          <polyline fill="none" stroke="#3B82F6" stroke-width="2.5" points="${toLine(qPts)}" />
+          ${dotsA}
+          ${dotsQ}
+          ${xLabels}
+        </svg>
+      `;
+    }
+
+    function renderOrganizerPerformanceChartSVG(quizzes, results) {
+      if (!quizzes || !quizzes.length) {
+        return '<p style="color:var(--text-muted);padding:32px;text-align:center;">Create quizzes and collect submissions to view real performance bars.</p>';
+      }
+      const items = quizzes.slice(0, 6).map((q) => {
+        const qRes = results.filter((r) => r.quiz_id === q.id && r.status !== 'in_progress');
+        const avg = qRes.length ? Math.round(qRes.reduce((acc, r) => acc + (r.percentage || 0), 0) / qRes.length) : 0;
+        const pass = qRes.length ? Math.round((qRes.filter((r) => r.is_passed).length / qRes.length) * 100) : 0;
+        const label = q.title.length > 12 ? q.title.slice(0, 11) + '…' : q.title;
+        return { label, fullTitle: q.title, avg, pass, count: qRes.length };
+      });
+
+      const w = 620, h = 210, padL = 36, padR = 16, padT = 18, padB = 42;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const slotW = plotW / items.length;
+      const barW = Math.min(22, slotW * 0.28);
+
+      const grid = [0, 25, 50, 75, 100].map((v) => {
+        const y = (padT + plotH - (v / 100) * plotH).toFixed(1);
+        return `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#E2E8F0" stroke-dasharray="3,3" />
+                <text x="${padL - 6}" y="${Number(y) + 4}" text-anchor="end" font-size="10" fill="#94A3B8">${v}%</text>`;
+      }).join('');
+
+      const bars = items.map((it, i) => {
+        const cx = padL + i * slotW + slotW / 2;
+        const hAvg = (it.avg / 100) * plotH;
+        const hPass = (it.pass / 100) * plotH;
+        return `
+          <rect x="${(cx - barW - 2).toFixed(1)}" y="${(padT + plotH - hAvg).toFixed(1)}" width="${barW}" height="${hAvg.toFixed(1)}" rx="4" fill="#06B6D4">
+            <title>${esc(it.fullTitle)} — Avg Score: ${it.avg}% (${it.count} graded)</title>
+          </rect>
+          <rect x="${(cx + 2).toFixed(1)}" y="${(padT + plotH - hPass).toFixed(1)}" width="${barW}" height="${hPass.toFixed(1)}" rx="4" fill="#10B981">
+            <title>${esc(it.fullTitle)} — Pass Rate: ${it.pass}% (${it.count} graded)</title>
+          </rect>
+          <text x="${cx.toFixed(1)}" y="${h - 14}" text-anchor="middle" font-size="10" fill="#64748B">${esc(it.label)}</text>
+        `;
+      }).join('');
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;" aria-label="Quiz performance double bar chart">
+          ${grid}
+          ${bars}
+        </svg>
+      `;
+    }
+
+    // ==================== ADMIN WORKSPACE ====================
+    async function loadAdminDashboard() {
+      const main = document.getElementById('main-content');
+      main.innerHTML = '<div class="card">Loading Admin Dashboard…</div>';
+      try {
+        const [stats, ready, logs] = await Promise.all([
+          api('/admin/dashboard-stats'),
+          fetch('/health/ready').then((r) => r.json()).catch(() => ({ status: 'unknown', database_latency_ms: '—' })),
+          api('/admin/audit-logs?limit=6').catch(() => []),
+        ]);
+        appState.admin.stats = stats;
+        appState.admin.ready = ready;
+        appState.admin.auditLogs = logs;
+        renderAdminDashboard();
+      } catch (err) {
+        main.innerHTML = `<div class="alert alert-danger">Failed to load admin dashboard: ${esc(err.message)}</div>`;
+      }
+    }
+
+    function renderAdminDashboard() {
+      const s = appState.admin.stats || {};
+      const ready = appState.admin.ready || {};
+      const logs = appState.admin.auditLogs || [];
+      const q = appState.searchQuery;
+
+      const subs = (s.recent_activity || []).filter((x) => !q || x.student_name.toLowerCase().includes(q) || x.quiz_title.toLowerCase().includes(q));
+      const users = (s.recent_users || []).filter((u) => !q || u.full_name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q));
+
+      document.getElementById('main-content').innerHTML = `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Admin Dashboard</h1>
+            <p class="page-sub">Platform overview, real-time submissions, and institutional governance</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost" onclick="loadAdminDashboard()">🔄 Refresh</button>
+            <button type="button" class="btn btn-primary" onclick="openCreateQuizModal()">+ Create Quiz</button>
+          </div>
+        </div>
+
+        <div class="hero-banner">
+          <div>
+            <h2>Platform Governance &amp; Central Administration 🛡️</h2>
+            <p>Connected to persistent production database. Real-time audit logging and teacher data isolation active.</p>
+          </div>
+          <div class="health-chip">● Live System: ${ready.status === 'ready' ? `Ready (${ready.database_latency_ms}ms DB)` : 'Operational'}</div>
+        </div>
+
+        <div class="kpi-grid-6">
+          <div class="kpi-card" onclick="navigate('students')"><div class="kpi-top"><span class="kpi-label">Total Students</span><span class="kpi-icon" style="background:#3B82F6;">👥</span></div><div class="kpi-val">${s.total_students ?? 0}</div><div class="kpi-sub">Registered learners</div></div>
+          <div class="kpi-card" onclick="navigate('students')"><div class="kpi-top"><span class="kpi-label">Total Teachers</span><span class="kpi-icon" style="background:#8B5CF6;">👨‍🏫</span></div><div class="kpi-val">${s.total_organizers ?? 0}</div><div class="kpi-sub">Active organizers</div></div>
+          <div class="kpi-card" onclick="navigate('quizzes')"><div class="kpi-top"><span class="kpi-label">Total Quizzes</span><span class="kpi-icon" style="background:#10B981;">📝</span></div><div class="kpi-val">${s.total_quizzes ?? 0}</div><div class="kpi-sub">${s.published_quizzes ?? 0} published</div></div>
+          <div class="kpi-card" onclick="navigate('results')"><div class="kpi-top"><span class="kpi-label">Total Attempts</span><span class="kpi-icon" style="background:#F59E0B;">🎯</span></div><div class="kpi-val">${s.total_attempts ?? 0}</div><div class="kpi-sub">${s.completed_attempts ?? 0} completed</div></div>
+          <div class="kpi-card" onclick="navigate('results')"><div class="kpi-top"><span class="kpi-label">Average Score</span><span class="kpi-icon" style="background:#06B6D4;">📊</span></div><div class="kpi-val">${s.average_score ?? 0}%</div><div class="kpi-sub">Cohort average</div></div>
+          <div class="kpi-card" onclick="navigate('results')"><div class="kpi-top"><span class="kpi-label">Pass Rate</span><span class="kpi-icon" style="background:#6366F1;">📈</span></div><div class="kpi-val">${s.average_pass_rate ?? 0}%</div><div class="kpi-sub">Passing attempts</div></div>
+        </div>
+
+        <div class="grid-2-col">
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Quiz Activity Overview (Last 7 Days)</h3>
+                <div style="font-size:0.78rem;font-weight:700;">
+                  <span style="color:#3B82F6;">● Quizzes Created</span> &nbsp;
+                  <span style="color:#8B5CF6;">● Student Attempts</span>
+                </div>
+              </div>
+              ${renderLineChartSVG(s.activity_overview || [])}
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Recent Quiz Submissions</h3>
+                <button type="button" class="btn btn-soft btn-sm" onclick="navigate('results')">View All →</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Student</th><th>Quiz</th><th>Score</th><th>Status</th><th>Submitted</th></tr></thead>
+                  <tbody>
+                    ${subs.length ? subs.slice(0, 6).map((sub) => `
+                      <tr style="cursor:pointer;" onclick="navigate('results')">
+                        <td><strong>${esc(sub.student_name)}</strong></td>
+                        <td>${esc(sub.quiz_title)}</td>
+                        <td><strong>${sub.percentage}%</strong></td>
+                        <td><span class="badge ${sub.is_passed ? 'badge-success' : 'badge-danger'}">${sub.is_passed ? 'Passed' : 'Needs Review'}</span></td>
+                        <td style="color:var(--text-muted);font-size:0.8rem;">${esc(fmtDate(sub.submitted_at))}</td>
+                      </tr>
+                    `).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">No submissions found.</td></tr>'}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Quick Actions</h3></div>
+              <div class="form-row-2">
+                <button type="button" class="btn btn-primary" onclick="openCreateQuizModal()">➕ Create Quiz</button>
+                <button type="button" class="btn btn-secondary" onclick="navigate('students')">👥 Manage Users</button>
+                <button type="button" class="btn btn-success" onclick="navigate('reports')">📊 View Reports</button>
+                <button type="button" class="btn btn-warning" onclick="navigate('settings')">⚙️ System Settings</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Recent Users</h3>
+                <button type="button" class="btn btn-soft btn-sm" onclick="navigate('students')">View All →</button>
+              </div>
+              ${users.length ? users.map((u) => {
+                const isOrg = u.role === 'organizer';
+                return `
+                  <div class="feed-item" style="cursor:pointer;" onclick="navigate('students')">
+                    <span class="avatar" style="width:28px;height:28px;font-size:0.78rem;background:${isOrg ? '#8B5CF6' : '#3B82F6'};">${esc((u.full_name || 'U')[0].toUpperCase())}</span>
+                    <div style="flex:1;min-width:0;">
+                      <div style="font-weight:700;font-size:0.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(u.full_name)}</div>
+                      <div style="font-size:0.75rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(u.email)}</div>
+                    </div>
+                    <span class="badge ${isOrg ? 'badge-purple' : 'badge-primary'}">${isOrg ? 'Teacher' : (u.role === 'admin' ? 'Admin' : 'Student')}</span>
+                  </div>
+                `;
+              }).join('') : '<p style="color:var(--text-muted);">No users yet.</p>'}
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Recent Security Audit Feed</h3>
+                <button type="button" class="btn btn-soft btn-sm" onclick="navigate('reports')">Audit Log →</button>
+              </div>
+              ${logs.length ? logs.map((l) => `
+                <div class="feed-item">
+                  <span style="color:var(--primary);">●</span>
+                  <div style="flex:1;">
+                    <div style="font-weight:700;font-size:0.8rem;">${esc(l.action)}</div>
+                    <div style="font-size:0.73rem;color:var(--text-muted);">${esc(l.user_email || l.resource_type || 'System')} • ${esc(fmtDate(l.created_at))}</div>
+                  </div>
+                </div>
+              `).join('') : '<p style="color:var(--text-muted);">No audit entries recorded yet.</p>'}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function loadAdminQuizzes() {
+      const main = document.getElementById('main-content');
+      main.innerHTML = '<div class="card">Loading platform quizzes…</div>';
+      try {
+        appState.admin.quizzes = await api('/quizzes/admin/all');
+        main.innerHTML = `
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Quiz Management (All Platform)</h1>
+              <p class="page-sub">Create, edit, publish, share, and moderate assessments across the platform</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-ghost" onclick="loadAdminQuizzes()">🔄 Refresh</button>
+              <button type="button" class="btn btn-primary" onclick="openCreateQuizModal()">+ Create Quiz</button>
+            </div>
+          </div>
+          <div class="filter-bar">
+            <div class="filter-pills">
+              ${['All', 'Published', 'Drafts', 'Disabled'].map((f) => `<button type="button" class="pill-tab ${appState.admin.quizFilter === f ? 'active' : ''}" onclick="setAdminQuizFilter('${f}')">${f}</button>`).join('')}
+            </div>
+            <span id="admin-quiz-count" style="font-size:0.8rem;color:var(--text-muted);font-weight:700;"></span>
+          </div>
+          <div id="admin-quizzes-list"></div>
+        `;
+        renderAdminQuizzesList();
+      } catch (err) {
+        main.innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+      }
+    }
+
+    function setAdminQuizFilter(f) {
+      appState.admin.quizFilter = f;
+      loadAdminQuizzes();
+    }
+
+    function renderAdminQuizzesList() {
+      const container = document.getElementById('admin-quizzes-list');
+      if (!container) return;
+      const q = appState.searchQuery;
+      const f = appState.admin.quizFilter;
+      const filtered = appState.admin.quizzes.filter((item) => {
+        if (f === 'Published' && (!item.is_published || item.is_disabled)) return false;
+        if (f === 'Drafts' && item.is_published) return false;
+        if (f === 'Disabled' && !item.is_disabled) return false;
+        if (q && !`${item.title} ${item.creator_name || ''} ${item.join_code || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const cntEl = document.getElementById('admin-quiz-count');
+      if (cntEl) cntEl.textContent = `${filtered.length} quiz(zes)`;
+
+      if (!filtered.length) {
+        container.innerHTML = '<div class="card" style="text-align:center;padding:40px;color:var(--text-muted);">No quizzes match the current filter.</div>';
+        return;
+      }
+      container.innerHTML = filtered.map((qz) => quizCardHtml(qz, true)).join('');
+    }
+
+    async function loadAdminUsers() {
+      const main = document.getElementById('main-content');
+      main.innerHTML = '<div class="card">Loading users…</div>';
+      try {
+        appState.admin.users = await api('/admin/users');
+        main.innerHTML = `
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">User Management &amp; Moderation</h1>
+              <p class="page-sub">Monitor accounts, review roles, suspend or reactivate access</p>
+            </div>
+            <button type="button" class="btn btn-ghost" onclick="loadAdminUsers()">🔄 Refresh</button>
+          </div>
+          <div class="filter-bar">
+            <div class="filter-pills">
+              ${['All', 'Participants', 'Organizers', 'Admins'].map((f) => `<button type="button" class="pill-tab ${appState.admin.userFilter === f ? 'active' : ''}" onclick="setAdminUserFilter('${f}')">${f}</button>`).join('')}
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>User Name</th><th>Email Address</th><th>Role</th><th>Activity</th><th>Status</th><th>Moderation</th></tr></thead>
+                <tbody id="admin-users-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        renderAdminUsersRows();
+      } catch (err) {
+        main.innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+      }
+    }
+
+    function setAdminUserFilter(f) {
+      appState.admin.userFilter = f;
+      document.querySelectorAll('.filter-pills .pill-tab').forEach((b) => b.classList.toggle('active', b.textContent === f));
+      renderAdminUsersRows();
+    }
+
+    function renderAdminUsersRows() {
+      const tbody = document.getElementById('admin-users-tbody');
+      if (!tbody) return;
+      const f = appState.admin.userFilter;
+      const q = appState.searchQuery;
+      const filtered = appState.admin.users.filter((u) => {
+        const r = (u.role || 'participant').toLowerCase();
+        if (f === 'Participants' && r !== 'participant' && r !== 'student') return false;
+        if (f === 'Organizers' && r !== 'organizer') return false;
+        if (f === 'Admins' && r !== 'admin') return false;
+        if (q && !`${u.full_name} ${u.email} ${r}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:32px;">No accounts matching selected filter.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.map((u) => {
+        const r = (u.role || 'participant').toUpperCase();
+        const badgeCls = r === 'ADMIN' ? 'badge-purple' : (r === 'ORGANIZER' ? 'badge-primary' : 'badge-neutral');
+        const actText = r === 'ORGANIZER' ? `${u.quizzes_created || 0} quizzes created` : `${u.attempts_count || 0} tests taken`;
+        const active = !!u.is_active;
+        return `
+          <tr>
+            <td><strong>${esc(u.full_name)}</strong></td>
+            <td style="color:var(--text-muted);">${esc(u.email)}</td>
+            <td><span class="badge ${badgeCls}">${esc(r)}</span></td>
+            <td>${esc(actText)}</td>
+            <td><span class="badge ${active ? 'badge-success' : 'badge-danger'}">${active ? 'ACTIVE' : 'SUSPENDED'}</span></td>
+            <td>
+              <button type="button" class="btn btn-sm ${active ? 'btn-danger' : 'btn-success'}" onclick="toggleUserStatus(${u.id}, ${active}, '${esc(u.full_name)}')">
+                ${active ? 'Suspend' : 'Reactivate'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function toggleUserStatus(userId, currentActive, name) {
+      const verb = currentActive ? 'suspend' : 'reactivate';
+      if (!confirm(`Are you sure you want to ${verb} ${name}'s account?`)) return;
+      try {
+        await api(`/admin/users/${userId}/status`, {
+          method: 'POST',
+          body: JSON.stringify({ is_active: !currentActive, reason: `Admin ${verb}` })
+        });
+        showToast(`User ${name} ${verb}d successfully`, 'success');
+        loadAdminUsers();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function loadAdminResults() {
+      const main = document.getElementById('main-content');
+      main.innerHTML = '<div class="card">Loading platform results…</div>';
+      try {
+        appState.admin.results = await api('/admin/results');
+        main.innerHTML = `
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Assessment Results Database</h1>
+              <p class="page-sub">Platform-wide record of student submissions and grades</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-ghost" onclick="loadAdminResults()">🔄 Refresh</button>
+              <button type="button" class="btn btn-success" onclick="exportTableCsv(appState.admin.results, 'quizflow_all_results.csv')">📥 Export CSV</button>
+            </div>
+          </div>
+          <div class="filter-bar">
+            <div class="filter-pills">
+              ${['All', 'Passed', 'Failed'].map((f) => `<button type="button" class="pill-tab ${appState.admin.resultFilter === f ? 'active' : ''}" onclick="setAdminResultFilter('${f}')">${f}</button>`).join('')}
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Student</th><th>Class / Section</th><th>Quiz</th><th>Score</th><th>Percentage</th><th>Result</th><th>Submitted</th></tr></thead>
+                <tbody id="admin-results-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        renderAdminResultsRows();
+      } catch (err) {
+        main.innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+      }
+    }
+
+    function setAdminResultFilter(f) {
+      appState.admin.resultFilter = f;
+      document.querySelectorAll('.filter-pills .pill-tab').forEach((b) => b.classList.toggle('active', b.textContent === f));
+      renderAdminResultsRows();
+    }
+
+    function renderAdminResultsRows() {
+      const tbody = document.getElementById('admin-results-tbody');
+      if (!tbody) return;
+      const f = appState.admin.resultFilter;
+      const q = appState.searchQuery;
+      const filtered = appState.admin.results.filter((r) => {
+        if (f === 'Passed' && !r.is_passed) return false;
+        if (f === 'Failed' && r.is_passed) return false;
+        if (q && !`${r.student_name} ${r.quiz_title} ${r.student_class || ''} ${r.student_section || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:32px;">No submissions found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.map((r) => `
+        <tr>
+          <td><strong>${esc(r.student_name)}</strong><div style="font-size:0.75rem;color:var(--text-muted);">${esc(r.student_email || r.student_phone || '')}</div></td>
+          <td>${esc([r.student_class, r.student_section].filter(Boolean).join(' / ') || '—')}</td>
+          <td>${esc(r.quiz_title)}</td>
+          <td>${r.score_obtained} / ${r.total_marks}</td>
+          <td><strong style="color:var(--primary);">${r.percentage}%</strong></td>
+          <td><span class="badge ${r.is_passed ? 'badge-success' : 'badge-danger'}">${r.is_passed ? 'PASSED' : 'FAILED'}</span></td>
+          <td style="font-size:0.78rem;color:var(--text-muted);">${esc(fmtDate(r.end_time || r.start_time))}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function loadAdminReportsAndLogs() {
+      const main = document.getElementById('main-content');
+      main.innerHTML = '<div class="card">Loading platform reports and audit trail…</div>';
+      try {
+        const [reports, logs] = await Promise.all([
+          api('/admin/platform-reports'),
+          api('/admin/audit-logs?limit=100'),
+        ]);
+        appState.admin.reports = reports;
+        appState.admin.auditLogs = logs;
+
+        const rDist = reports.role_distribution || {};
+        const qDist = reports.quiz_status_distribution || {};
+        const aDist = reports.attempt_status_distribution || {};
+
+        main.innerHTML = `
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Platform Reports &amp; Security Audit Trail</h1>
+              <p class="page-sub">Aggregated role, quiz, attempt distributions and immutable security event logs</p>
+            </div>
+            <button type="button" class="btn btn-ghost" onclick="loadAdminReportsAndLogs()">🔄 Refresh</button>
+          </div>
+          <div class="kpi-grid-4">
+            <div class="kpi-card"><div class="kpi-label">User Roles</div><div class="kpi-val">${(rDist.participants || 0) + (rDist.organizers || 0) + (rDist.admins || 0)}</div><div class="kpi-sub">${rDist.organizers || 0} Teachers • ${rDist.participants || 0} Students • ${rDist.admins || 0} Admins</div></div>
+            <div class="kpi-card"><div class="kpi-label">Quiz Distribution</div><div class="kpi-val">${(qDist.published || 0) + (qDist.draft || 0) + (qDist.disabled || 0)}</div><div class="kpi-sub">${qDist.published || 0} Published • ${qDist.draft || 0} Draft • ${qDist.disabled || 0} Disabled</div></div>
+            <div class="kpi-card"><div class="kpi-label">Attempt Breakdown</div><div class="kpi-val">${(aDist.completed || 0) + (aDist.in_progress || 0) + (aDist.expired || 0)}</div><div class="kpi-sub">${aDist.completed || 0} Completed • ${aDist.in_progress || 0} Active • ${aDist.expired || 0} Expired</div></div>
+            <div class="kpi-card"><div class="kpi-label">Overall Pass Rate</div><div class="kpi-val">${reports.pass_rate ?? 0}%</div><div class="kpi-sub">Across all graded submissions</div></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Security &amp; Activity Audit Logs</h3>
+              <input class="form-input" style="max-width:260px;" type="search" placeholder="Filter by action (e.g. AUTH_LOGIN)" oninput="filterAuditLogs(this.value)">
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Timestamp</th><th>Action</th><th>Actor</th><th>Resource</th><th>Details</th><th>IP</th></tr></thead>
+                <tbody id="audit-logs-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        renderAuditLogsTable(logs);
+      } catch (err) {
+        main.innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+      }
+    }
+
+    function filterAuditLogs(term) {
+      const t = (term || '').trim().toLowerCase();
+      const filtered = appState.admin.auditLogs.filter((l) => !t || `${l.action} ${l.user_email || ''} ${l.details || ''}`.toLowerCase().includes(t));
+      renderAuditLogsTable(filtered);
+    }
+
+    function renderAuditLogsTable(logs) {
+      const tbody = document.getElementById('audit-logs-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = logs.length ? logs.map((l) => `
+        <tr>
+          <td style="font-size:0.78rem;color:var(--text-muted);white-space:nowrap;">${esc(fmtDate(l.created_at))}</td>
+          <td><span class="badge badge-primary">${esc(l.action)}</span></td>
+          <td>${esc(l.user_email || 'Guest / System')}</td>
+          <td>${esc(l.resource_type || '—')} ${l.resource_id ? '#' + esc(l.resource_id) : ''}</td>
+          <td style="font-size:0.78rem;color:var(--text-muted);max-width:300px;word-break:break-word;">${esc(l.details || '—')}</td>
+          <td style="font-size:0.78rem;">${esc(l.ip_address || '—')}</td>
+        </tr>
+      `).join('') : '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">No matching audit log entries.</td></tr>';
+    }
+
+    async function loadAdminSettings() {
+      const main = document.getElementById('main-content');
+      main.innerHTML = '<div class="card">Loading system diagnostics…</div>';
+      try {
+        const [health, ready] = await Promise.all([
+          api('/health'),
+          fetch('/health/ready').then((r) => r.json()).catch(() => ({ status: 'unknown', database_latency_ms: '—' })),
+        ]);
+        main.innerHTML = `
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">System Settings &amp; Diagnostics</h1>
+              <p class="page-sub">Live production health status, security posture, and administrator profile controls</p>
+            </div>
+            <button type="button" class="btn btn-ghost" onclick="loadAdminSettings()">🔄 Re-check Health</button>
+          </div>
+          <div class="grid-equal-2">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Production Service Health</h3></div>
+              <div class="feed-item"><strong>Application:</strong>&nbsp;<span>${esc(health.app_name)} (v${esc(health.version)})</span></div>
+              <div class="feed-item"><strong>Environment:</strong>&nbsp;<span class="badge badge-primary">${esc(health.environment)}</span></div>
+              <div class="feed-item"><strong>Database Connectivity:</strong>&nbsp;<span class="badge ${health.database === 'healthy' ? 'badge-success' : 'badge-danger'}">${esc(health.database)}</span></div>
+              <div class="feed-item"><strong>Readiness Probe:</strong>&nbsp;<span>${esc(ready.status)} (${ready.database_latency_ms ?? '—'} ms)</span></div>
+              <div class="feed-item"><strong>Public Domain Origin:</strong>&nbsp;<span>${esc(window.location.origin)}</span></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Accessibility &amp; Account Preferences</h3></div>
+              <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:14px;">Configure display contrast and manage your administrator credentials.</p>
+              <div class="btn-row">
+                <button type="button" class="btn btn-ghost" onclick="toggleHighContrast()">Aa Toggle High Contrast Mode</button>
+                <button type="button" class="btn btn-primary" onclick="openProfileModal()">👤 Edit Admin Profile &amp; Password</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        main.innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+      }
+    }
+
+    // ==================== TEACHER / ORGANIZER WORKSPACE ====================
+    async function loadOrganizerDashboard() {
+      const main = document.getElementById('main-content');
+      main.innerHTML = '<div class="card">Loading Teacher Dashboard…</div>';
+      try {
+        const [stats, quizzes, results] = await Promise.all([
+          api('/organizer/dashboard-stats'),
+          api('/organizer/quizzes'),
+          api('/organizer/results'),
+        ]);
+        appState.organizer.stats = stats;
+        appState.organizer.quizzes = quizzes;
+        appState.organizer.results = results;
+        renderOrganizerDashboard();
+      } catch (err) {
+        main.innerHTML = `<div class="alert alert-danger">Failed to load dashboard: ${esc(err.message)}</div>`;
+      }
+    }
+
+    function renderOrganizerDashboard() {
+      const s = appState.organizer.stats || {};
+      const quizzes = appState.organizer.quizzes || [];
+      const results = appState.organizer.results || [];
+      const q = appState.searchQuery;
+      const f = appState.organizer.quizFilter;
+
+      const filteredQuizzes = quizzes.filter((item) => {
+        if (f === 'Published' && !item.is_published) return false;
+        if (f === 'Drafts' && item.is_published) return false;
+        if (q && !`${item.title} ${item.subject || ''} ${item.join_code || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById('main-content').innerHTML = `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Teacher Dashboard</h1>
+            <p class="page-sub">Manage your quizzes, track student attempts, and review misconception insights</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost" onclick="loadOrganizerDashboard()">🔄 Refresh</button>
+            <button type="button" class="btn btn-primary" onclick="openCreateQuizModal()">+ Create New Quiz</button>
+          </div>
+        </div>
+
+        <div class="hero-banner">
+          <div>
+            <h2>Welcome to Teacher Workspace &amp; Analytics 👨‍🏫</h2>
+            <p>Create manual, AI-generated, or document-imported quizzes and share instant student assessment links.</p>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="navigate('ai')">✨ Open AI Studio</button>
+        </div>
+
+        <div class="kpi-grid-4">
+          <div class="kpi-card" onclick="navigate('quizzes')"><div class="kpi-top"><span class="kpi-label">Total Quizzes</span><span class="kpi-icon" style="background:#8B5CF6;">📝</span></div><div class="kpi-val">${s.total_quizzes ?? 0}</div><div class="kpi-sub">${s.published_quizzes ?? 0} published • ${s.draft_quizzes ?? 0} drafts</div></div>
+          <div class="kpi-card" onclick="navigate('quizzes')"><div class="kpi-top"><span class="kpi-label">Published</span><span class="kpi-icon" style="background:#10B981;">🌐</span></div><div class="kpi-val">${s.published_quizzes ?? 0}</div><div class="kpi-sub">Active &amp; accepting responses</div></div>
+          <div class="kpi-card" onclick="navigate('results')"><div class="kpi-top"><span class="kpi-label">Total Attempts</span><span class="kpi-icon" style="background:#F59E0B;">🎯</span></div><div class="kpi-val">${s.total_attempts ?? 0}</div><div class="kpi-sub">${s.total_participants ?? 0} unique participants</div></div>
+          <div class="kpi-card" onclick="navigate('results')"><div class="kpi-top"><span class="kpi-label">Avg. Performance</span><span class="kpi-icon" style="background:#3B82F6;">📊</span></div><div class="kpi-val">${s.average_score ?? 0}%</div><div class="kpi-sub">Average participant score</div></div>
+        </div>
+
+        <div class="grid-2-col">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Performance Overview (Real Quiz Averages)</h3>
+              <div style="font-size:0.78rem;font-weight:700;">
+                <span style="color:#06B6D4;">● Average Score</span> &nbsp;
+                <span style="color:#10B981;">● Pass Rate</span>
+              </div>
+            </div>
+            ${renderOrganizerPerformanceChartSVG(quizzes, results)}
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">Quick Actions</h3></div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <button type="button" class="btn btn-primary btn-full" onclick="openCreateQuizModal()">➕ Create New Quiz</button>
+              <button type="button" class="btn btn-ghost btn-full" onclick="navigate('results')">📋 View Student Submissions</button>
+              <button type="button" class="btn btn-ghost btn-full" onclick="navigate('banks')">📚 Manage Question Banks</button>
+              <button type="button" class="btn btn-ghost btn-full" onclick="navigate('live')">⚡ Host Live Quiz Session</button>
+              <button type="button" class="btn btn-ghost btn-full" style="color:var(--success);" onclick="exportTableCsv(appState.organizer.results, 'teacher_submissions.csv')">📥 Export Submissions (CSV)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2-col">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">My Quizzes</h3>
+              <div class="filter-pills">
+                ${['All', 'Published', 'Drafts'].map((tab) => `<button type="button" class="pill-tab ${f === tab ? 'active' : ''}" onclick="appState.organizer.quizFilter='${tab}';renderOrganizerDashboard();">${tab}</button>`).join('')}
+              </div>
+            </div>
+            ${filteredQuizzes.length ? filteredQuizzes.slice(0, 5).map((qz) => quizCardHtml(qz, false)).join('') : '<p style="color:var(--text-muted);text-align:center;padding:24px;">No quizzes created yet.</p>'}
+            ${filteredQuizzes.length > 5 ? `<div style="text-align:center;margin-top:8px;"><button type="button" class="btn btn-soft" onclick="navigate('quizzes')">View All ${filteredQuizzes.length} Quizzes →</button></div>` : ''}
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Recent Submissions</h3>
+              <button type="button" class="btn btn-soft btn-sm" onclick="navigate('results')">Gradebook →</button>
+            </div>
+            ${results.length ? results.slice(0, 6).map((r) => `
+              <div class="feed-item">
+                <span class="avatar" style="width:28px;height:28px;font-size:0.75rem;background:var(--primary-light);color:var(--primary);">${esc((r.student_name || 'S')[0].toUpperCase())}</span>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-weight:700;font-size:0.84rem;">${esc(r.student_name)} — ${r.percentage}%</div>
+                  <div style="font-size:0.75rem;color:var(--text-muted);">${esc(r.quiz_title)} • ${esc(fmtDate(r.end_time || r.start_time))}</div>
+                </div>
+                <span class="badge ${r.is_passed ? 'badge-success' : 'badge-danger'}">${r.is_passed ? 'Passed' : 'Failed'}</span>
+              </div>
+            `).join('') : '<p style="color:var(--text-muted);text-align:center;padding:24px;">No student submissions yet.</p>'}
+          </div>
+        </div>
+      `;
+    }
+
+    async function loadOrganizerQuizzes() {
+      const main = document.getElementById('main-content');
+      main.innerHTML = '<div class="card">Loading your quizzes…</div>';
+      try {
+        appState.organizer.quizzes = await api('/organizer/quizzes');
+        main.innerHTML = `
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">My Quizzes &amp; Assessments</h1>
+              <p class="page-sub">Click any quiz title or Submissions to view student attempts, manage questions, and share public links</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-ghost" onclick="loadOrganizerQuizzes()">🔄 Refresh</button>
+              <button type="button" class="btn btn-primary" onclick="openCreateQuizModal()">+ Create New Quiz</button>
+            </div>
+          </div>
+          <div class="filter-bar">
+            <div class="filter-pills">
+              ${['All', 'Published', 'Drafts'].map((f) => `<button type="button" class="pill-tab ${appState.organizer.quizFilter === f ? 'active' : ''}" onclick="appState.organizer.quizFilter='${f}';loadOrganizerQuizzes();">${f}</button>`).join('')}
+            </div>
+            <span id="org-quiz-count" style="font-size:0.8rem;color:var(--text-muted);font-weight:700;"></span>
+          </div>
+          <div id="org-quizzes-list"></div>
+        `;
+        renderOrganizerQuizzesList();
+      } catch (err) {
+        main.innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+      }
+    }
+
+    function renderOrganizerQuizzesList() {
+      const container = document.getElementById('org-quizzes-list');
+      if (!container) return;
+      const q = appState.searchQuery;
+      const f = appState.organizer.quizFilter;
+      const filtered = appState.organizer.quizzes.filter((item) => {
+        if (f === 'Published' && !item.is_published) return false;
+        if (f === 'Drafts' && item.is_published) return false;
+        if (q && !`${item.title} ${item.subject || ''} ${item.join_code || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const cntEl = document.getElementById('org-quiz-count');
+      if (cntEl) cntEl.textContent = `${filtered.length} quiz(zes)`;
+
+      if (!filtered.length) {
+        container.innerHTML = '<div class="card" style="text-align:center;padding:40px;color:var(--text-muted);">No assessments found. Click "+ Create New Quiz" to start.</div>';
+        return;
+      }
+      container.innerHTML = filtered.map((qz) => quizCardHtml(qz, false)).join('');
+    }
+
+    function quizCardHtml(qz, isAdminView) {
+      const isPub = !!qz.is_published;
+      const isDis = !!qz.is_disabled;
+      const modeLabel = (qz.mode || 'exam').toUpperCase();
+      return `
+        <div class="quiz-card">
+          <div class="quiz-card-info">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" style="background:none;border:none;font-size:1.05rem;font-weight:800;color:var(--text-main);cursor:pointer;text-align:left;" onclick="openQuizSubmissionsModal(${qz.id})">${esc(qz.title)}</button>
+              <span class="badge ${isPub ? 'badge-success' : 'badge-neutral'}">${isPub ? 'PUBLISHED' : 'DRAFT'}</span>
+              ${isDis ? '<span class="badge badge-danger">DISABLED</span>' : ''}
+              <span class="badge badge-primary">${esc(modeLabel)}</span>
+            </div>
+            <p style="font-size:0.84rem;color:var(--text-muted);margin-top:4px;">${esc(qz.description || 'No description provided.')}</p>
+            <div class="meta-chips">
+              <span class="meta-chip">⏱ ${qz.duration_minutes} min</span>
+              <span class="meta-chip">📝 ${qz.question_count ?? 0} questions</span>
+              <span class="meta-chip">🎯 ${qz.total_marks ?? 0} marks</span>
+              <span class="meta-chip">🏆 ${qz.passing_percentage}% pass</span>
+              <span class="meta-chip">👥 ${qz.attempt_count ?? 0} attempts</span>
+              ${qz.creator_name && isAdminView ? `<span class="meta-chip">👤 ${esc(qz.creator_name)}</span>` : ''}
+            </div>
+          </div>
+          <div class="quiz-card-actions">
+            <button type="button" class="btn btn-sm btn-primary" onclick="openQuizSubmissionsModal(${qz.id})">👥 Submissions</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="openQuestionEditorById(${qz.id})">Manage Questions</button>
+            <button type="button" class="btn btn-sm btn-soft" onclick="openQuizReportModal(${qz.id})">📊 Report &amp; Insights</button>
+            <button type="button" class="btn btn-sm btn-info" onclick="openShareLinkModal(${qz.id})">🔗 Share Link</button>
+            <button type="button" class="btn btn-sm btn-ghost" onclick="openEditQuizModal(${qz.id})">✏️ Edit</button>
+            <button type="button" class="btn btn-sm ${isPub ? 'btn-warning' : 'btn-success'}" onclick="toggleQuizPublish(${qz.id}, ${isPub})">${isPub ? 'Unpublish' : 'Publish'}</button>
+            ${!isAdminView ? `<button type="button" class="btn btn-sm btn-ghost" onclick="launchLiveForQuiz(${qz.id})">⚡ Host Live</button>` : ''}
+            ${isAdminView ? `<button type="button" class="btn btn-sm ${isDis ? 'btn-success' : 'btn-warning'}" onclick="moderateQuiz(${qz.id}, ${isDis})">${isDis ? 'Enable' : 'Disable'}</button>` : ''}
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteQuiz(${qz.id})">Delete</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function findQuizById(quizId) {
+      return appState.organizer.quizzes.find((q) => q.id === quizId)
+        || appState.admin.quizzes.find((q) => q.id === quizId)
+        || (appState.questionEditor.quiz && appState.questionEditor.quiz.id === quizId ? appState.questionEditor.quiz : null);
+    }
+
+    async function toggleQuizPublish(quizId, isCurrentlyPublished) {
+      try {
+        await api(`/quizzes/${quizId}/${isCurrentlyPublished ? 'unpublish' : 'publish'}`, { method: 'POST' });
+        showToast(isCurrentlyPublished ? 'Quiz moved to draft' : 'Quiz published!', 'success');
+        await refreshCurrentQuizList();
+        if (!isCurrentlyPublished) openShareLinkModal(quizId);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function moderateQuiz(quizId, isCurrentlyDisabled) {
+      try {
+        await api(`/admin/quizzes/${quizId}/moderate`, {
+          method: 'POST',
+          body: JSON.stringify({ is_disabled: !isCurrentlyDisabled, reason: 'Admin moderation' })
+        });
+        showToast(isCurrentlyDisabled ? 'Quiz enabled' : 'Quiz disabled', 'success');
+        loadAdminQuizzes();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function deleteQuiz(quizId) {
+      if (!confirm('Delete this quiz and all of its questions and attempts? This cannot be undone.')) return;
+      try {
+        await api(`/quizzes/${quizId}`, { method: 'DELETE' });
+        showToast('Quiz deleted', 'success');
+        await refreshCurrentQuizList();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function refreshCurrentQuizList() {
+      const role = (appState.user?.role || '').toLowerCase();
+      if (appState.activeView === 'dashboard') {
+        role === 'admin' ? await loadAdminDashboard() : await loadOrganizerDashboard();
+      } else {
+        role === 'admin' ? await loadAdminQuizzes() : await loadOrganizerQuizzes();
+      }
+    }
+
+    // ==================== CREATE / EDIT QUIZ MODAL ====================
+    function openCreateQuizModal() {
+      openQuizFormModal(null);
+    }
+
+    function openEditQuizModal(quizId) {
+      const qz = findQuizById(quizId);
+      if (!qz) return;
+      openQuizFormModal(qz);
+    }
+
+    function openQuizFormModal(qz) {
+      const isEdit = !!qz;
+      const body = `
+        ${!isEdit ? `
+          <div class="seg-tabs" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:16px;">
+            <button type="button" class="seg-tab active" onclick="switchCreateTab('manual', this)">📝 Manual Setup</button>
+            <button type="button" class="seg-tab" onclick="switchCreateTab('ai', this)">✨ AI Prompt</button>
+            <button type="button" class="seg-tab" onclick="switchCreateTab('file', this)">📁 Upload File</button>
+          </div>
+        ` : ''}
+        <div id="qm-alert" class="alert alert-danger hidden"></div>
+
+        <form id="qm-manual-form">
+          <div class="form-group">
+            <label class="form-label">Quiz Title *</label>
+            <input class="form-input" id="qm-title" required minlength="3" value="${esc(qz?.title || '')}" placeholder="e.g. Data Structures Midterm">
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Subject</label>
+              <input class="form-input" id="qm-subject" value="${esc(qz?.subject || 'General')}">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Assessment Mode</label>
+              <select class="form-select" id="qm-mode">
+                <option value="exam" ${(qz?.mode || 'exam') === 'exam' ? 'selected' : ''}>Secure Exam Mode (Anti-Cheat)</option>
+                <option value="practice" ${qz?.mode === 'practice' ? 'selected' : ''}>Practice Mode</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <input class="form-input" id="qm-desc" value="${esc(qz?.description || '')}" placeholder="Topic coverage or summary">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Student Instructions</label>
+            <input class="form-input" id="qm-inst" value="${esc(qz?.instructions || '')}" placeholder="e.g. Read each question carefully before submitting.">
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Duration (Minutes) *</label>
+              <input class="form-input" id="qm-dur" type="number" min="1" max="300" value="${qz?.duration_minutes ?? 30}" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Passing Marks (%) *</label>
+              <input class="form-input" id="qm-pass" type="number" min="1" max="100" value="${qz?.passing_percentage ?? 50}" required>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Max Attempts per Student</label>
+              <input class="form-input" id="qm-max-att" type="number" min="1" max="10" value="${qz?.max_attempts ?? 1}" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Result Release Policy</label>
+              <select class="form-select" id="qm-release">
+                <option value="true" ${qz?.release_results_immediately !== false ? 'selected' : ''}>⚡ Release Immediately</option>
+                <option value="false" ${qz?.release_results_immediately === false ? 'selected' : ''}>🔒 Hold Review Until Released</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row-2" style="margin-bottom:14px;">
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;font-weight:600;cursor:pointer;">
+              <input type="checkbox" id="qm-shuf-q" ${qz?.shuffle_questions !== false ? 'checked' : ''}> Shuffle Questions per Student
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;font-weight:600;cursor:pointer;">
+              <input type="checkbox" id="qm-shuf-o" ${qz?.shuffle_options !== false ? 'checked' : ''}> Shuffle Options per Student
+            </label>
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;">
+            <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">${isEdit ? '💾 Save Changes' : 'Create Quiz'}</button>
+          </div>
+        </form>
+
+        <form id="qm-ai-form" class="hidden">
+          <div class="alert alert-info">Enter any topic or syllabus prompt to synthesize a complete quiz and save it directly to your workspace.</div>
+          <div class="form-group">
+            <label class="form-label">Topic or Learning Prompt *</label>
+            <input class="form-input" id="qm-ai-prompt" placeholder="e.g. Operating Systems Process Scheduling &amp; Deadlocks" required>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Number of Questions</label>
+              <select class="form-select" id="qm-ai-count"><option value="3">3 Questions</option><option value="5" selected>5 Questions</option><option value="10">10 Questions</option><option value="15">15 Questions</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Difficulty</label>
+              <select class="form-select" id="qm-ai-diff"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select>
+            </div>
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;">
+            <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+            <button type="submit" id="qm-ai-btn" class="btn btn-primary">✨ Generate &amp; Save Quiz</button>
+          </div>
+        </form>
+
+        <form id="qm-file-form" class="hidden">
+          <div class="alert alert-info">Upload a document (PDF, DOCX, PPTX, XLSX, CSV, TXT, MD, JSON) to extract or synthesize a complete quiz.</div>
+          <div class="form-group">
+            <label class="form-label">Select Educational Document *</label>
+            <input class="form-input" id="qm-file-input" type="file" accept=".pdf,.docx,.pptx,.ppt,.xlsx,.csv,.txt,.md,.json" required>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Questions to Generate/Extract</label>
+              <select class="form-select" id="qm-file-count"><option value="3">3 Questions</option><option value="5" selected>5 Questions</option><option value="10">10 Questions</option><option value="15">15 Questions</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Difficulty</label>
+              <select class="form-select" id="qm-file-diff"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select>
+            </div>
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;">
+            <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+            <button type="submit" id="qm-file-btn" class="btn btn-secondary">⚡ Upload &amp; Create Quiz</button>
+          </div>
+        </form>
+      `;
+      openModal(isEdit ? 'Edit Quiz Configuration' : 'Create New Assessment Quiz', body);
+
+      document.getElementById('qm-manual-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('qm-alert');
+        errEl.classList.add('hidden');
+        const payload = {
+          title: document.getElementById('qm-title').value.trim(),
+          subject: document.getElementById('qm-subject').value.trim() || 'General',
+          mode: document.getElementById('qm-mode').value,
+          description: document.getElementById('qm-desc').value.trim() || null,
+          instructions: document.getElementById('qm-inst').value.trim() || null,
+          duration_minutes: Number(document.getElementById('qm-dur').value),
+          passing_percentage: Number(document.getElementById('qm-pass').value),
+          max_attempts: Number(document.getElementById('qm-max-att').value),
+          release_results_immediately: document.getElementById('qm-release').value === 'true',
+          shuffle_questions: document.getElementById('qm-shuf-q').checked,
+          shuffle_options: document.getElementById('qm-shuf-o').checked,
+          is_public: true,
+        };
+        try {
+          if (isEdit) {
+            await api(`/quizzes/${qz.id}`, { method: 'PUT', body: JSON.stringify(payload) });
+            showToast('Quiz updated successfully', 'success');
+          } else {
+            await api('/quizzes', { method: 'POST', body: JSON.stringify(payload) });
+            showToast('Quiz created! Add questions to publish.', 'success');
+          }
+          closeModal();
+          await refreshCurrentQuizList();
+        } catch (err) {
+          errEl.textContent = err.message;
+          errEl.classList.remove('hidden');
+        }
+      });
+
+      const aiForm = document.getElementById('qm-ai-form');
+      if (aiForm) {
+        aiForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const btn = document.getElementById('qm-ai-btn');
+          const errEl = document.getElementById('qm-alert');
+          errEl.classList.add('hidden');
+          btn.disabled = true;
+          btn.textContent = 'Generating…';
+          try {
+            const res = await api('/organizer/ai/generate-quiz', {
+              method: 'POST',
+              body: JSON.stringify({
+                prompt: document.getElementById('qm-ai-prompt').value.trim(),
+                num_questions: Number(document.getElementById('qm-ai-count').value),
+                difficulty: document.getElementById('qm-ai-diff').value,
+                save_directly: true,
+              })
+            });
+            showToast(`Created "${res.title}" with ${res.questions.length} AI questions!`, 'success');
+            closeModal();
+            await refreshCurrentQuizList();
+          } catch (err) {
+            errEl.textContent = err.message;
+            errEl.classList.remove('hidden');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = '✨ Generate & Save Quiz';
+          }
+        });
+      }
+
+      const fileForm = document.getElementById('qm-file-form');
+      if (fileForm) {
+        fileForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const fInput = document.getElementById('qm-file-input');
+          if (!fInput.files.length) return;
+          const btn = document.getElementById('qm-file-btn');
+          const errEl = document.getElementById('qm-alert');
+          errEl.classList.add('hidden');
+          btn.disabled = true;
+          btn.textContent = 'Extracting & Saving…';
+          try {
+            const fd = new FormData();
+            fd.append('file', fInput.files[0]);
+            fd.append('num_questions', document.getElementById('qm-file-count').value);
+            fd.append('difficulty', document.getElementById('qm-file-diff').value);
+            fd.append('save_directly', 'true');
+            const res = await api('/organizer/ai/upload-file-quiz', { method: 'POST', body: fd });
+            showToast(`Imported "${res.title}" (${res.questions.length} questions)!`, 'success');
+            closeModal();
+            await refreshCurrentQuizList();
+          } catch (err) {
+            errEl.textContent = err.message;
+            errEl.classList.remove('hidden');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = '⚡ Upload & Create Quiz';
+          }
+        });
+      }
+    }
+
+    function switchCreateTab(tab, btnEl) {
+      btnEl.parentElement.querySelectorAll('.seg-tab').forEach((t) => t.classList.remove('active'));
+      btnEl.classList.add('active');
+      document.getElementById('qm-manual-form').classList.toggle('hidden', tab !== 'manual');
+      document.getElementById('qm-ai-form').classList.toggle('hidden', tab !== 'ai');
+      document.getElementById('qm-file-form').classList.toggle('hidden', tab !== 'file');
+    }
+
+    // ==================== SHARE LINK MODAL ====================
+    async function openShareLinkModal(quizId) {
+      openModal('🔗 Share Quiz Link', '<p style="padding:20px;text-align:center;">Loading share link…</p>');
+      try {
+        const data = await api(`/organizer/quizzes/${quizId}/share-link`, { method: 'POST' });
+        renderShareLinkModalBody(quizId, data);
+      } catch (err) {
+        document.getElementById('modal-body').innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+      }
+    }
+
+    function renderShareLinkModalBody(quizId, data) {
+      const shareUrl = data.share_url || `${window.location.origin}/quiz/${data.share_token}`;
+      const isPub = !!data.is_published;
+      const isActive = !!data.is_share_link_active;
+      const waText = encodeURIComponent(`Join and complete the quiz '${data.title}' directly via this link:\n${shareUrl}\n(No account or login required)`);
+      const mailSub = encodeURIComponent(`Invitation to take quiz: ${data.title}`);
+      const mailBody = encodeURIComponent(`Hello,\n\nPlease click the link below to take the quiz '${data.title}':\n${shareUrl}\n\nNo student account or login is needed.`);
+
+      document.getElementById('modal-body').innerHTML = `
+        <div style="background:var(--bg-input);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:14px;">
+          <div style="font-weight:800;font-size:1rem;">${esc(data.title)}</div>
+          <div style="margin-top:4px;font-size:0.82rem;font-weight:700;color:${isPub ? 'var(--success)' : 'var(--warning)'};">
+            ${isPub ? '✅ PUBLISHED (Accessible to students)' : '⚠️ DRAFT (Publish quiz before sharing)'}
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Public Shareable Assessment URL</label>
+          <div class="pwd-wrap">
+            <input class="form-input" id="share-url-input" readonly value="${esc(shareUrl)}">
+            <button type="button" class="btn btn-primary" onclick="copyTextValue('share-url-input')">📋 Copy</button>
+          </div>
+        </div>
+        <div style="font-size:0.84rem;font-weight:700;margin-bottom:12px;color:${isActive ? 'var(--success)' : 'var(--danger)'};">
+          ${isActive ? '✅ Link is ACTIVE — students can open this assessment.' : '🚫 Link is INACTIVE — access is currently paused.'}
+        </div>
+        <div class="btn-row" style="margin-bottom:14px;">
+          <button type="button" class="btn btn-warning btn-sm" onclick="regenerateShareLink(${quizId})">🔄 Regenerate Link</button>
+          <button type="button" class="btn btn-sm ${isActive ? 'btn-danger' : 'btn-success'}" onclick="toggleShareLinkActive(${quizId})">${isActive ? '🚫 Deactivate Link' : '✅ Activate Link'}</button>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-success btn-sm" target="_blank" rel="noopener noreferrer" href="https://api.whatsapp.com/send?text=${waText}">💬 WhatsApp</a>
+          <a class="btn btn-secondary btn-sm" href="mailto:?subject=${mailSub}&body=${mailBody}">✉️ Email</a>
+          <a class="btn btn-soft btn-sm" target="_blank" rel="noopener noreferrer" href="${esc(shareUrl)}">🌐 Open Assessment</a>
+        </div>
+      `;
+    }
+
+    async function copyTextValue(inputId) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      try {
+        await navigator.clipboard.writeText(el.value);
+        showToast('Link copied to clipboard!', 'success');
+      } catch (_) {
+        el.select();
+        document.execCommand('copy');
+        showToast('Link copied to clipboard!', 'success');
+      }
+    }
+
+    async function regenerateShareLink(quizId) {
+      if (!confirm('Regenerating creates a new token and invalidates the old link. Existing submissions are preserved. Continue?')) return;
+      try {
+        const data = await api(`/organizer/quizzes/${quizId}/regenerate-share-link`, { method: 'POST' });
+        renderShareLinkModalBody(quizId, data);
+        showToast('Share link regenerated', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function toggleShareLinkActive(quizId) {
+      try {
+        const data = await api(`/organizer/quizzes/${quizId}/toggle-share-link`, { method: 'POST' });
+        renderShareLinkModalBody(quizId, data);
+        showToast(data.is_share_link_active ? 'Link activated' : 'Link deactivated', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    // ==================== QUIZ SUBMISSIONS MODAL ====================
+    async function openQuizSubmissionsModal(quizId) {
+      const qz = findQuizById(quizId) || { id: quizId, title: 'Quiz' };
+      const role = (appState.user?.role || '').toLowerCase();
+      const endpoint = role === 'admin' ? `/admin/results?quiz_id=${quizId}` : `/organizer/results?quiz_id=${quizId}`;
+      openModal(`👥 Student Submissions — ${qz.title}`, '<p style="text-align:center;padding:24px;">Loading submissions…</p>', '', true);
+      try {
+        const subs = await api(endpoint);
+        window._modalSubs = subs;
+        window._modalQuiz = qz;
+        window._modalSubFilter = 'All';
+        window._modalSubQuery = '';
+        renderQuizSubmissionsModal();
+      } catch (err) {
+        document.getElementById('modal-body').innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+      }
+    }
+
+    function renderQuizSubmissionsModal() {
+      const subs = window._modalSubs || [];
+      const qz = window._modalQuiz || {};
+      const f = window._modalSubFilter || 'All';
+      const q = (window._modalSubQuery || '').toLowerCase();
+
+      const tot = subs.length;
+      const passed = subs.filter((s) => s.is_passed).length;
+      const failed = subs.filter((s) => s.status !== 'in_progress' && !s.is_passed).length;
+      const avg = tot ? Math.round(subs.reduce((a, s) => a + (s.percentage || 0), 0) / tot) : 0;
+
+      const filtered = subs.filter((s) => {
+        if (f === 'Passed' && !s.is_passed) return false;
+        if (f === 'Needs Review' && (s.is_passed || s.status === 'in_progress')) return false;
+        if (f === 'In Progress' && s.status !== 'in_progress') return false;
+        if (q && !`${s.student_name} ${s.student_class || ''} ${s.student_section || ''} ${s.student_phone || ''} ${s.student_email || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById('modal-body').innerHTML = `
+        <div class="kpi-grid-4">
+          <div class="kpi-card"><div class="kpi-label">Total Attempts</div><div class="kpi-val">${tot}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Passed</div><div class="kpi-val" style="color:var(--success);">${passed}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Needs Review</div><div class="kpi-val" style="color:var(--danger);">${failed}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Average Score</div><div class="kpi-val" style="color:var(--primary);">${avg}%</div></div>
+        </div>
+        <div class="filter-bar">
+          <input class="form-input" style="max-width:280px;" type="search" placeholder="Search name, class, section, phone…" value="${esc(window._modalSubQuery)}" oninput="window._modalSubQuery=this.value;renderQuizSubmissionsModal();">
+          <div class="filter-pills">
+            ${['All', 'Passed', 'Needs Review', 'In Progress'].map((tab) => `<button type="button" class="pill-tab ${f === tab ? 'active' : ''}" onclick="window._modalSubFilter='${tab}';renderQuizSubmissionsModal();">${tab}</button>`).join('')}
+          </div>
+          <button type="button" class="btn btn-success btn-sm" onclick="downloadOfficialQuizCsv(${qz.id})">📥 Export CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Student</th><th>Class</th><th>Sem / Section</th><th>Contact</th><th>Score</th><th>Status</th><th>Submitted</th></tr></thead>
+            <tbody>
+              ${filtered.length ? filtered.map((s) => `
+                <tr>
+                  <td><strong>${esc(s.student_name)}</strong></td>
+                  <td>${esc(s.student_class || '—')}</td>
+                  <td>${esc(s.student_section || '—')}</td>
+                  <td style="font-size:0.78rem;color:var(--text-muted);">${esc(s.student_phone || s.student_email || '—')}</td>
+                  <td><strong>${s.percentage}%</strong> (${s.score_obtained}/${s.total_marks})</td>
+                  <td><span class="badge ${s.status === 'in_progress' ? 'badge-warning' : (s.is_passed ? 'badge-success' : 'badge-danger')}">${s.status === 'in_progress' ? 'IN PROGRESS' : (s.is_passed ? 'PASSED' : 'NEEDS REVIEW')}</span></td>
+                  <td style="font-size:0.78rem;color:var(--text-muted);">${esc(fmtDate(s.end_time || s.start_time))}</td>
+                </tr>
+              `).join('') : '<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--text-muted);">No submissions recorded yet.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // ==================== QUIZ REPORT & ANALYTICS MODAL (3 TABS) ====================
+    async function openQuizReportModal(quizId) {
+      openModal('📊 Assessment Insights & Analytics', '<p style="text-align:center;padding:24px;">Generating analytics report…</p>', '', true);
+      try {
+        const rep = await api(`/organizer/quizzes/${quizId}/report`);
+        window._reportData = rep;
+        window._reportTab = 'overview';
+        renderQuizReportModal();
+      } catch (err) {
+        document.getElementById('modal-body').innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+      }
+    }
+
+    function renderQuizReportModal() {
+      const rep = window._reportData;
+      const tab = window._reportTab || 'overview';
+      let tabHtml = '';
+
+      if (tab === 'overview') {
+        const qStats = rep.question_stats || [];
+        const atts = rep.attempts || [];
+        tabHtml = `
+          <div class="kpi-grid-4">
+            <div class="kpi-card"><div class="kpi-label">Total Attempts</div><div class="kpi-val">${rep.total_attempts}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Unique Students</div><div class="kpi-val">${rep.unique_participants}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Average Score</div><div class="kpi-val">${rep.average_score}%</div></div>
+            <div class="kpi-card"><div class="kpi-label">Pass Rate</div><div class="kpi-val">${rep.pass_percentage}%</div></div>
+          </div>
+          <h4 style="margin:14px 0 8px;">Question Accuracy Breakdown</h4>
+          ${qStats.length ? qStats.map((qs, idx) => {
+            const acc = qs.accuracy_percentage;
+            const c = acc >= 70 ? 'var(--success)' : (acc >= 50 ? 'var(--warning)' : 'var(--danger)');
+            return `
+              <div style="padding:10px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;">
+                <div style="display:flex;justify-content:space-between;gap:10px;">
+                  <strong style="font-size:0.86rem;">Q${idx + 1}. ${esc(qs.question_text)}</strong>
+                  <span style="font-weight:800;color:${c};white-space:nowrap;">${acc}% (${qs.correct_answers}/${qs.total_answers})</span>
+                </div>
+                <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${acc}%;background:${c};"></div></div>
+              </div>
+            `;
+          }).join('') : '<p style="color:var(--text-muted);">No question performance data yet.</p>'}
+          <h4 style="margin:16px 0 8px;">Participant Attempts Roster</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Participant</th><th>Contact</th><th>Score</th><th>Verdict</th><th>Status</th></tr></thead>
+              <tbody>
+                ${atts.length ? atts.map((a) => `
+                  <tr>
+                    <td><strong>${esc(a.student_name)}</strong></td>
+                    <td>${esc(a.student_email || a.student_phone || '—')}</td>
+                    <td>${a.score_obtained}/${a.total_marks} (${a.percentage}%)</td>
+                    <td><span class="badge ${a.is_passed ? 'badge-success' : 'badge-danger'}">${a.is_passed ? 'PASSED' : 'NEEDS PRACTICE'}</span></td>
+                    <td>${esc((a.status || '').toUpperCase())}</td>
+                  </tr>
+                `).join('') : '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-muted);">No attempts recorded yet.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (tab === 'misconceptions') {
+        const topics = rep.topic_breakdown || [];
+        const misc = rep.misconceptions || [];
+        tabHtml = `
+          <div class="alert alert-info"><strong>🧠 Automated Misconception &amp; Distractor Detector:</strong> Identifies wrong answer clusters highlighting conceptual misunderstandings across the cohort.</div>
+          <h4 style="margin:12px 0 8px;">Topic Mastery Breakdown</h4>
+          ${topics.length ? topics.map((t) => `
+            <div style="padding:10px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+              <div><strong>📌 ${esc(t.topic)}</strong><div style="font-size:0.78rem;color:var(--text-muted);">${t.question_count} question(s) • ${t.total_answers} answers</div></div>
+              <div style="text-align:right;"><strong style="color:${t.accuracy_percentage >= 75 ? 'var(--success)' : (t.accuracy_percentage >= 50 ? 'var(--warning)' : 'var(--danger)')};">${t.accuracy_percentage}% Mastery</strong><div style="font-size:0.75rem;color:var(--text-muted);">${esc(t.status)}</div></div>
+            </div>
+          `).join('') : '<p style="color:var(--text-muted);">No topic tags found.</p>'}
+          <h4 style="margin:16px 0 8px;">Detected Concept Distractors &amp; Misconceptions</h4>
+          ${misc.length ? misc.map((m) => `
+            <div class="card" style="border-color:var(--warning);margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;">
+                <strong style="color:#B45309;">⚠️ Topic: ${esc(m.topic)}</strong>
+                <span class="badge badge-danger">Class Accuracy: ${m.accuracy_percentage}%</span>
+              </div>
+              <p style="margin:8px 0;font-weight:600;">${esc(m.question_text)}</p>
+              <div style="font-size:0.83rem;color:var(--success);">✓ Correct Answer: Option ${esc(m.correct_option)}</div>
+              <div style="font-size:0.83rem;color:var(--danger);font-weight:700;">✗ Common Distractor: Option ${esc(m.common_distractor)} (${m.distractor_percentage}% selected)</div>
+              <div style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;">💡 ${esc(m.recommended_action)}</div>
+            </div>
+          `).join('') : '<div class="alert alert-success">✓ No significant distractor clustering detected across tested concepts.</div>'}
+        `;
+      } else {
+        const acts = rep.recommended_actions || [];
+        tabHtml = `
+          <div class="alert alert-info"><strong>⚡ Teacher Action Center:</strong> Prioritized instructional actions synthesized from your class's assessment performance.</div>
+          ${acts.length ? acts.map((act, idx) => `
+            <div class="card" style="border-left:4px solid ${act.priority === 'HIGH' ? 'var(--danger)' : 'var(--primary)'};">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <span class="badge ${act.priority === 'HIGH' ? 'badge-danger' : 'badge-primary'}">${esc(act.priority)} PRIORITY • ${esc(act.category)}</span>
+                <button type="button" class="btn btn-soft btn-sm" onclick="this.textContent='✓ Completed';this.disabled=true;">✓ Mark Completed</button>
+              </div>
+              <h4 style="margin:8px 0 4px;">${esc(act.title)}</h4>
+              <p style="font-size:0.84rem;color:var(--text-muted);">${esc(act.description)}</p>
+            </div>
+          `).join('') : '<p style="color:var(--text-muted);text-align:center;padding:24px;">No follow-up actions required.</p>'}
+        `;
+      }
+
+      document.getElementById('modal-body').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <div>
+            <strong style="font-size:1.05rem;">${esc(rep.title)}</strong>
+            <div style="font-size:0.8rem;color:var(--text-muted);">Subject: ${esc(rep.subject || 'General')} • Passing: ${rep.passing_percentage}%</div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm ${rep.results_released ? 'btn-ghost' : 'btn-success'}" ${rep.results_released ? 'disabled' : ''} onclick="releaseQuizResultsNow(${rep.quiz_id})">
+              ${rep.results_released ? '✓ Results Released' : '🔓 Release Results Now'}
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="downloadOfficialQuizCsv(${rep.quiz_id})">📥 Export CSV</button>
+          </div>
+        </div>
+        <div class="seg-tabs" style="grid-template-columns:1fr 1fr 1fr;">
+          <button type="button" class="seg-tab ${tab === 'overview' ? 'active' : ''}" onclick="window._reportTab='overview';renderQuizReportModal();">📊 Overview &amp; Attempts</button>
+          <button type="button" class="seg-tab ${tab === 'misconceptions' ? 'active' : ''}" onclick="window._reportTab='misconceptions';renderQuizReportModal();">🧠 Misconceptions</button>
+          <button type="button" class="seg-tab ${tab === 'actions' ? 'active' : ''}" onclick="window._reportTab='actions';renderQuizReportModal();">⚡ Action Center</button>
+        </div>
+        ${tabHtml}
+      `;
+    }
+
+    async function releaseQuizResultsNow(quizId) {
+      try {
+        await api(`/organizer/quizzes/${quizId}/release-results`, { method: 'POST' });
+        showToast('Results and explanations released to students!', 'success');
+        openQuizReportModal(quizId);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function downloadOfficialQuizCsv(quizId) {
+      try {
+        const res = await fetch(`${API_BASE}/organizer/quizzes/${quizId}/export-csv`, {
+          headers: { Authorization: `Bearer ${appState.token}` }
+        });
+        if (!res.ok) throw new Error('CSV export failed');
+        const csvText = await res.text();
+        triggerDownload(csvText, `quizflow_results_quiz_${quizId}.csv`);
+        showToast('CSV downloaded!', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function exportTableCsv(rows, filename) {
+      if (!rows || !rows.length) {
+        showToast('No records available to export', 'error');
+        return;
+      }
+      const header = ['Student Name', 'Class', 'Sem/Section', 'Contact', 'Quiz', 'Score', 'Total Marks', 'Percentage', 'Passed', 'Status', 'Submitted At'];
+      const lines = [header.join(',')];
+      rows.forEach((r) => {
+        const cols = [
+          r.student_name || '',
+          r.student_class || '',
+          r.student_section || '',
+          r.student_phone || r.student_email || '',
+          r.quiz_title || '',
+          r.score_obtained ?? 0,
+          r.total_marks ?? 0,
+          `${r.percentage ?? 0}%`,
+          r.is_passed ? 'Yes' : 'No',
+          r.status || '',
+          r.end_time || r.start_time || '',
+        ].map((v) => `"${String(v).replace(/"/g, '""')}"`);
+        lines.push(cols.join(','));
+      });
+      triggerDownload(lines.join('\n'), filename);
+      showToast('CSV exported!', 'success');
+    }
+
+    function triggerDownload(content, filename) {
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // ==================== QUESTION EDITOR SUB-VIEW ====================
+    function openQuestionEditorById(quizId) {
+      const qz = findQuizById(quizId);
+      if (!qz) return;
+      navigate('questions', { quiz: qz });
+    }
+
+    async function loadAndRenderQuestionEditor(qz) {
+      appState.questionEditor.quiz = qz;
+      const main = document.getElementById('main-content');
+      main.innerHTML = '<div class="card">Loading questions…</div>';
+      try {
+        const questions = await api(`/quizzes/${qz.id}/questions`);
+        appState.questionEditor.questions = questions;
+        renderQuestionEditor();
+      } catch (err) {
+        main.innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+      }
+    }
+
+    function renderQuestionEditor() {
+      const qz = appState.questionEditor.quiz;
+      const questions = appState.questionEditor.questions || [];
+      const role = (appState.user?.role || '').toLowerCase();
+      document.getElementById('main-content').innerHTML = `
+        <div class="page-header">
+          <div>
+            <button type="button" class="btn btn-ghost btn-sm" style="margin-bottom:8px;" onclick="navigate('quizzes')">← Back to Quizzes</button>
+            <h1 class="page-title">Questions: ${esc(qz.title)}</h1>
+            <p class="page-sub">${questions.length} question(s) • Add manually, synthesize with AI, import from documents, or pull from Question Banks</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary" onclick="openAIAddQuestionsModal(${qz.id})">✨ AI Generate</button>
+            <button type="button" class="btn btn-ghost" onclick="openFileImportToQuizModal(${qz.id})">📁 Import File</button>
+            ${role === 'organizer' ? `<button type="button" class="btn btn-soft" onclick="openImportFromBankModal(${qz.id})">📚 From Bank</button>` : ''}
+            <button type="button" class="btn btn-primary" onclick="openQuestionFormModal(${qz.id}, null)">+ Add Question</button>
+          </div>
+        </div>
+        ${questions.length ? questions.map((q, i) => `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+              <strong style="font-size:0.98rem;">Q${i + 1}. ${esc(q.question_text)}</strong>
+              <div class="btn-row">
+                ${q.topic ? `<span class="badge badge-neutral">${esc(q.topic)}</span>` : ''}
+                <span class="badge badge-primary">${q.marks} Mark(s)</span>
+              </div>
+            </div>
+            <div class="q-opt-grid">
+              ${['A', 'B', 'C', 'D'].map((ltr) => {
+                const txt = q[`option_${ltr.toLowerCase()}`];
+                const isCorr = q.correct_option === ltr;
+                return `<div class="q-opt-box ${isCorr ? 'is-correct' : ''}">${isCorr ? '✓ ' : ''}(${ltr}) ${esc(txt)}</div>`;
+              }).join('')}
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px;">
+              <span style="font-size:0.8rem;color:var(--text-muted);">${q.explanation ? '💡 ' + esc(q.explanation) : ''}</span>
+              <div class="btn-row">
+                <button type="button" class="btn btn-soft btn-sm" onclick="runAIQuestionCheck(${q.id})">🛡️ AI Quality Check</button>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="runHindiTranslate(${q.id})">🌐 Hindi</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="openQuestionFormModal(${qz.id}, ${q.id})">✏️ Edit</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteQuizQuestion(${q.id})">🗑️ Delete</button>
+              </div>
+            </div>
+          </div>
+        `).join('') : '<div class="card" style="text-align:center;padding:44px;color:var(--text-muted);">No questions added yet. Use "+ Add Question", "✨ AI Generate", or "📁 Import File" above.</div>'}
+      `;
+    }
+
+    function openQuestionFormModal(quizId, questionId) {
+      const q = questionId ? appState.questionEditor.questions.find((x) => x.id === questionId) : null;
+      const body = `
+        <div id="qf-err" class="alert alert-danger hidden"></div>
+        <form id="qf-form">
+          <div class="form-group">
+            <label class="form-label">Question Statement *</label>
+            <textarea class="form-textarea" id="qf-text" required minlength="3">${esc(q?.question_text || '')}</textarea>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group"><label class="form-label">Option A *</label><input class="form-input" id="qf-a" required value="${esc(q?.option_a || '')}"></div>
+            <div class="form-group"><label class="form-label">Option B *</label><input class="form-input" id="qf-b" required value="${esc(q?.option_b || '')}"></div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group"><label class="form-label">Option C *</label><input class="form-input" id="qf-c" required value="${esc(q?.option_c || '')}"></div>
+            <div class="form-group"><label class="form-label">Option D *</label><input class="form-input" id="qf-d" required value="${esc(q?.option_d || '')}"></div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Correct Choice *</label>
+              <select class="form-select" id="qf-corr">
+                ${['A', 'B', 'C', 'D'].map((o) => `<option value="${o}" ${q?.correct_option === o ? 'selected' : ''}>Option ${o}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">Marks *</label><input class="form-input" id="qf-marks" type="number" min="1" max="100" value="${q?.marks ?? 1}" required></div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group"><label class="form-label">Topic Tag</label><input class="form-input" id="qf-topic" value="${esc(q?.topic || 'General')}"></div>
+            <div class="form-group">
+              <label class="form-label">Difficulty</label>
+              <select class="form-select" id="qf-diff">
+                ${['easy', 'medium', 'hard'].map((d) => `<option value="${d}" ${(q?.difficulty || 'medium') === d ? 'selected' : ''}>${d}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Explanation / Solution Note</label>
+            <input class="form-input" id="qf-exp" value="${esc(q?.explanation || '')}" placeholder="Why is this option correct?">
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;">
+            <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">${q ? '💾 Save Changes' : 'Add Question'}</button>
+          </div>
+        </form>
+      `;
+      openModal(q ? `Edit Question #${q.id}` : 'Add New Question', body);
+      document.getElementById('qf-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+          question_text: document.getElementById('qf-text').value.trim(),
+          option_a: document.getElementById('qf-a').value.trim(),
+          option_b: document.getElementById('qf-b').value.trim(),
+          option_c: document.getElementById('qf-c').value.trim(),
+          option_d: document.getElementById('qf-d').value.trim(),
+          correct_option: document.getElementById('qf-corr').value,
+          marks: Number(document.getElementById('qf-marks').value),
+          topic: document.getElementById('qf-topic').value.trim() || 'General',
+          difficulty: document.getElementById('qf-diff').value,
+          explanation: document.getElementById('qf-exp').value.trim() || null,
+        };
+        try {
+          if (q) {
+            await api(`/questions/${q.id}`, { method: 'PUT', body: JSON.stringify(payload) });
+            showToast('Question updated', 'success');
+          } else {
+            await api(`/quizzes/${quizId}/questions`, { method: 'POST', body: JSON.stringify(payload) });
+            showToast('Question added', 'success');
+          }
+          closeModal();
+          loadAndRenderQuestionEditor(appState.questionEditor.quiz);
+        } catch (err) {
+          const errEl = document.getElementById('qf-err');
+          errEl.textContent = err.message;
+          errEl.classList.remove('hidden');
+        }
+      });
+    }
+
+    async function deleteQuizQuestion(questionId) {
+      if (!confirm('Delete this question?')) return;
+      try {
+        await api(`/questions/${questionId}`, { method: 'DELETE' });
+        showToast('Question deleted', 'success');
+        loadAndRenderQuestionEditor(appState.questionEditor.quiz);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function openAIAddQuestionsModal(quizId) {
+      openModal('✨ AI Generate Questions into Quiz', `
+        <div id="aia-err" class="alert alert-danger hidden"></div>
+        <form id="aia-form">
+          <div class="form-group"><label class="form-label">Topic / Concept Prompt *</label><input class="form-input" id="aia-prompt" placeholder="e.g. Python Decorators and Generators" required></div>
+          <div class="form-row-2">
+            <div class="form-group"><label class="form-label">Count</label><select class="form-select" id="aia-cnt"><option value="1">1</option><option value="3" selected>3</option><option value="5">5</option><option value="10">10</option></select></div>
+            <div class="form-group"><label class="form-label">Difficulty</label><select class="form-select" id="aia-diff"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></div>
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;">
+            <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+            <button type="submit" id="aia-btn" class="btn btn-primary">✨ Generate &amp; Add</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('aia-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('aia-btn');
+        btn.disabled = true;
+        btn.textContent = 'Generating…';
+        try {
+          const prompt = document.getElementById('aia-prompt').value.trim();
+          const num_questions = Number(document.getElementById('aia-cnt').value);
+          const difficulty = document.getElementById('aia-diff').value;
+          const res = await api('/organizer/ai/generate-quiz', {
+            method: 'POST',
+            body: JSON.stringify({ prompt, num_questions, difficulty, save_directly: false })
+          });
+          let added = 0;
+          for (const q of (res.questions || [])) {
+            await api(`/quizzes/${quizId}/questions`, {
+              method: 'POST',
+              body: JSON.stringify({
+                question_text: q.question_text,
+                option_a: q.option_a,
+                option_b: q.option_b,
+                option_c: q.option_c,
+                option_d: q.option_d,
+                correct_option: q.correct_option || 'A',
+                marks: q.marks || 1,
+                explanation: q.explanation || '',
+                topic: q.topic || prompt,
+                difficulty: q.difficulty || difficulty,
+              })
+            });
+            added++;
+          }
+          showToast(`Added ${added} AI question(s)!`, 'success');
+          closeModal();
+          loadAndRenderQuestionEditor(appState.questionEditor.quiz);
+        } catch (err) {
+          const errEl = document.getElementById('aia-err');
+          errEl.textContent = err.message;
+          errEl.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '✨ Generate & Add';
+        }
+      });
+    }
+
+    function openFileImportToQuizModal(quizId) {
+      openModal('📁 Import Questions from Document', `
+        <div id="fiq-err" class="alert alert-danger hidden"></div>
+        <form id="fiq-form">
+          <div class="alert alert-info">Supports PDF, DOCX, PPTX, XLSX, CSV, TXT, MD, and JSON files.</div>
+          <div class="form-group"><label class="form-label">Select Document *</label><input class="form-input" id="fiq-file" type="file" accept=".pdf,.docx,.pptx,.ppt,.xlsx,.csv,.txt,.md,.json" required></div>
+          <div class="form-row-2">
+            <div class="form-group"><label class="form-label">Questions Count</label><select class="form-select" id="fiq-cnt"><option value="3">3</option><option value="5" selected>5</option><option value="10">10</option><option value="15">15</option></select></div>
+            <div class="form-group"><label class="form-label">Difficulty</label><select class="form-select" id="fiq-diff"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></div>
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;">
+            <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+            <button type="submit" id="fiq-btn" class="btn btn-secondary">⚡ Extract &amp; Add Questions</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('fiq-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fInput = document.getElementById('fiq-file');
+        if (!fInput.files.length) return;
+        const btn = document.getElementById('fiq-btn');
+        btn.disabled = true;
+        btn.textContent = 'Extracting…';
+        try {
+          const fd = new FormData();
+          fd.append('file', fInput.files[0]);
+          fd.append('num_questions', document.getElementById('fiq-cnt').value);
+          fd.append('difficulty', document.getElementById('fiq-diff').value);
+          fd.append('save_directly', 'false');
+          const res = await api('/organizer/ai/upload-file-quiz', { method: 'POST', body: fd });
+          let added = 0;
+          for (const q of (res.questions || [])) {
+            await api(`/quizzes/${quizId}/questions`, {
+              method: 'POST',
+              body: JSON.stringify({
+                question_text: q.question_text,
+                option_a: q.option_a,
+                option_b: q.option_b,
+                option_c: q.option_c,
+                option_d: q.option_d,
+                correct_option: q.correct_option || 'A',
+                marks: q.marks || 1,
+                explanation: q.explanation || '',
+                topic: q.topic || 'Imported',
+                difficulty: q.difficulty || 'medium',
+              })
+            });
+            added++;
+          }
+          showToast(`Extracted and added ${added} question(s)!`, 'success');
+          closeModal();
+          loadAndRenderQuestionEditor(appState.questionEditor.quiz);
+        } catch (err) {
+          const errEl = document.getElementById('fiq-err');
+          errEl.textContent = err.message;
+          errEl.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '⚡ Extract & Add Questions';
+        }
+      });
+    }
+
+    async function runAIQuestionCheck(questionId) {
+      const q = appState.questionEditor.questions.find((x) => x.id === questionId);
+      if (!q) return;
+      try {
+        const res = await api('/ai/validate-question', {
+          method: 'POST',
+          body: JSON.stringify({
+            question_text: q.question_text,
+            option_a: q.option_a,
+            option_b: q.option_b,
+            option_c: q.option_c,
+            option_d: q.option_d,
+            correct_option: q.correct_option,
+            explanation: q.explanation,
+          })
+        });
+        openModal('🛡️ AI Question Quality Audit', `
+          <div style="text-align:center;margin-bottom:14px;">
+            <div style="font-size:2.4rem;font-weight:800;color:${res.quality_score >= 80 ? 'var(--success)' : 'var(--warning)'};">${res.quality_score}/100</div>
+            <div class="badge badge-primary">Grade: ${esc(res.grade || 'Good')}</div>
+          </div>
+          ${(res.strengths || []).length ? `<h4 style="margin-bottom:6px;">Strengths</h4><ul style="padding-left:18px;margin-bottom:12px;">${res.strengths.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
+          ${(res.warnings || []).length ? `<h4 style="margin-bottom:6px;color:var(--danger);">Warnings</h4><ul style="padding-left:18px;margin-bottom:12px;">${res.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
+          ${(res.recommendations || []).length ? `<h4 style="margin-bottom:6px;">Recommendations</h4><ul style="padding-left:18px;">${res.recommendations.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}
+        `, `<button type="button" class="btn btn-primary" onclick="closeModal()">Done</button>`);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function runHindiTranslate(questionId) {
+      const q = appState.questionEditor.questions.find((x) => x.id === questionId);
+      if (!q) return;
+      try {
+        const res = await api('/ai/translate-question', {
+          method: 'POST',
+          body: JSON.stringify({
+            question_text: q.question_text,
+            option_a: q.option_a,
+            option_b: q.option_b,
+            option_c: q.option_c,
+            option_d: q.option_d,
+            explanation: q.explanation,
+            target_lang: 'hi'
+          })
+        });
+        openModal('🌐 Bilingual Hindi Preview', `
+          <p style="font-weight:700;font-size:1.05rem;margin-bottom:12px;">${esc(res.question_text_hi || res.question_text || '')}</p>
+          <div class="q-opt-grid">
+            <div class="q-opt-box">(A) ${esc(res.option_a_hi || q.option_a)}</div>
+            <div class="q-opt-box">(B) ${esc(res.option_b_hi || q.option_b)}</div>
+            <div class="q-opt-box">(C) ${esc(res.option_c_hi || q.option_c)}</div>
+            <div class="q-opt-box">(D) ${esc(res.option_d_hi || q.option_d)}</div>
+          </div>
+          ${res.explanation_hi ? `<p style="margin-top:10px;font-size:0.86rem;color:var(--text-muted);">💡 ${esc(res.explanation_hi)}</p>` : ''}
+        `, `<button type="button" class="btn btn-primary" onclick="closeModal()">Close</button>`);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function openImportFromBankModal(quizId) {
+      openModal('📚 Import Questions from Bank', '<p style="text-align:center;padding:24px;">Loading your Question Banks…</p>', '', true);
+      try {
+        const banks = await api('/question-banks');
+        if (!banks.length) {
+          document.getElementById('modal-body').innerHTML = '<div class="alert alert-info">You have no Question Banks yet. Create one in the Question Bank tab first.</div>';
+          return;
+        }
+        window._bankImportQuizId = quizId;
+        document.getElementById('modal-body').innerHTML = `
+          <div class="form-group">
+            <label class="form-label">Select Question Bank</label>
+            <select class="form-select" id="ib-bank-select" onchange="loadBankItemsForImport(this.value)">
+              ${banks.map((b) => `<option value="${b.id}">${esc(b.title)} (${b.item_count} questions)</option>`).join('')}
+            </select>
+          </div>
+          <div id="ib-items-list"></div>
+        `;
+        loadBankItemsForImport(banks[0].id);
+      } catch (err) {
+        document.getElementById('modal-body').innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+      }
+    }
+
+    async function loadBankItemsForImport(bankId) {
+      const box = document.getElementById('ib-items-list');
+      box.innerHTML = '<p style="color:var(--text-muted);">Loading items…</p>';
+      try {
+        const bank = await api(`/question-banks/${bankId}`);
+        const items = bank.items || [];
+        if (!items.length) {
+          box.innerHTML = '<p style="color:var(--text-muted);padding:16px;">This bank has no questions yet.</p>';
+          return;
+        }
+        box.innerHTML = `
+          <div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:0.84rem;font-weight:700;">Select questions to import:</span>
+            <button type="button" class="btn btn-primary btn-sm" onclick="executeImportFromBank(${bankId})">📥 Import Selected</button>
+          </div>
+          ${items.map((it) => `
+            <label style="display:flex;align-items:flex-start;gap:10px;padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;cursor:pointer;">
+              <input type="checkbox" class="ib-check" value="${it.id}" checked style="margin-top:3px;">
+              <div>
+                <div style="font-weight:700;font-size:0.88rem;">${esc(it.question_text)}</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);">Correct: ${esc(it.correct_option)} • ${it.marks} mark(s) • ${esc(it.difficulty)}</div>
+              </div>
+            </label>
+          `).join('')}
+        `;
+      } catch (err) {
+        box.innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+      }
+    }
+
+    async function executeImportFromBank(bankId) {
+      const ids = Array.from(document.querySelectorAll('.ib-check:checked')).map((el) => Number(el.value));
+      if (!ids.length) {
+        showToast('Select at least one question', 'error');
+        return;
+      }
+      try {
+        const res = await api(`/question-banks/${bankId}/import-to-quiz/${window._bankImportQuizId}`, {
+          method: 'POST',
+          body: JSON.stringify({ item_ids: ids })
+        });
+        showToast(res.message || `Imported ${res.imported_count} question(s)!`, 'success');
+        closeModal();
+        loadAndRenderQuestionEditor(appState.questionEditor.quiz);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    // ==================== QUESTION BANK WORKSPACE ====================
+    async function loadQuestionBanks() {
+      const main = document.getElementById('main-content');
+      main.innerHTML = '<div class="card">Loading Question Banks…</div>';
+      try {
+        appState.organizer.banks = await api('/question-banks');
+        renderQuestionBanksList();
+      } catch (err) {
+        main.innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+      }
+    }
+
+    function renderQuestionBanksList() {
+      const banks = appState.organizer.banks || [];
+      document.getElementById('main-content').innerHTML = `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Curriculum Question Banks</h1>
+            <p class="page-sub">Organize, curate, and reuse assessment questions across multiple quizzes</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost" onclick="loadQuestionBanks()">🔄 Refresh</button>
+            <button type="button" class="btn btn-primary" onclick="openCreateBankModal()">+ Create Question Bank</button>
+          </div>
+        </div>
+        ${banks.length ? banks.map((b) => `
+          <div class="quiz-card">
+            <div class="quiz-card-info">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="badge badge-primary">${esc(b.subject)}</span>
+                <span class="badge badge-neutral">${esc(b.difficulty)}</span>
+              </div>
+              <h3 style="margin-top:6px;font-size:1.05rem;font-weight:800;">${esc(b.title)}</h3>
+              <p style="font-size:0.82rem;color:var(--text-muted);margin-top:3px;">Topic: ${esc(b.topic || 'General')} • ${b.item_count} Question(s)${b.grade_level ? ' • Grade: ' + esc(b.grade_level) : ''}</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary btn-sm" onclick="openBankDetails(${b.id})">📝 Manage Questions</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteBank(${b.id})">🗑️ Delete</button>
+            </div>
+          </div>
+        `).join('') : '<div class="card" style="text-align:center;padding:44px;color:var(--text-muted);">No Question Banks yet. Create your first reusable question repository!</div>'}
+      `;
+    }
+
+    function openCreateBankModal() {
+      openModal('📚 Create Question Bank', `
+        <div id="cb-err" class="alert alert-danger hidden"></div>
+        <form id="cb-form">
+          <div class="form-group"><label class="form-label">Repository Title *</label><input class="form-input" id="cb-title" required minlength="3" placeholder="e.g. Computer Networks Pool"></div>
+          <div class="form-row-2">
+            <div class="form-group"><label class="form-label">Subject *</label><input class="form-input" id="cb-subj" value="General" required></div>
+            <div class="form-group"><label class="form-label">Topic / Chapter</label><input class="form-input" id="cb-topic" placeholder="e.g. TCP/IP"></div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group"><label class="form-label">Difficulty</label><select class="form-select" id="cb-diff"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></div>
+            <div class="form-group"><label class="form-label">Grade / Semester</label><input class="form-input" id="cb-grade" placeholder="e.g. 5th Semester"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Description</label><input class="form-input" id="cb-desc" placeholder="Notes or syllabus tags"></div>
+          <div class="btn-row" style="justify-content:flex-end;">
+            <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">✓ Create Repository</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('cb-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await api('/question-banks', {
+            method: 'POST',
+            body: JSON.stringify({
+              title: document.getElementById('cb-title').value.trim(),
+              subject: document.getElementById('cb-subj').value.trim() || 'General',
+              topic: document.getElementById('cb-topic').value.trim() || null,
+              difficulty: document.getElementById('cb-diff').value,
+              grade_level: document.getElementById('cb-grade').value.trim() || null,
+              description: document.getElementById('cb-desc').value.trim() || null,
+            })
+          });
+          showToast('Question Bank created!', 'success');
+          closeModal();
+          loadQuestionBanks();
+        } catch (err) {
+          const el = document.getElementById('cb-err');
+          el.textContent = err.message;
+          el.classList.remove('hidden');
+        }
+      });
+    }
+
+    async function deleteBank(bankId) {
+      if (!confirm('Delete this Question Bank and all stored items?')) return;
+      try {
+        await api(`/question-banks/${bankId}`, { method: 'DELETE' });
+        showToast('Question Bank deleted', 'success');
+        loadQuestionBanks();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function openBankDetails(bankId) {
+      const main = document.getElementById('main-content');
+      main.innerHTML = '<div class="card">Loading Question Bank items…</div>';
+      try {
+        const [bank, quizzes] = await Promise.all([
+          api(`/question-banks/${bankId}`),
+          api('/organizer/quizzes'),
+        ]);
+        appState.organizer.activeBank = bank;
+        appState.organizer.quizzes = quizzes;
+        const items = bank.items || [];
+        main.innerHTML = `
+          <div class="page-header">
+            <div>
+              <button type="button" class="btn btn-ghost btn-sm" style="margin-bottom:8px;" onclick="loadQuestionBanks()">← Back to Question Banks</button>
+              <h1 class="page-title">${esc(bank.title)}</h1>
+              <p class="page-sub">${esc(bank.subject)} • ${esc(bank.topic || 'All Topics')} • ${items.length} question(s)</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" onclick="openAddBankItemModal(${bank.id})">+ Add Question to Bank</button>
+            </div>
+          </div>
+          ${items.length && quizzes.length ? `
+            <div class="filter-bar">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span style="font-weight:700;font-size:0.84rem;">Import checked questions into quiz:</span>
+                <select class="form-select" id="bank-target-quiz" style="width:auto;min-width:220px;">
+                  ${quizzes.map((qz) => `<option value="${qz.id}">${esc(qz.title)}</option>`).join('')}
+                </select>
+              </div>
+              <button type="button" class="btn btn-success btn-sm" onclick="importBankItemsDirect(${bank.id})">📥 Import Checked to Quiz</button>
+            </div>
+          ` : ''}
+          ${items.length ? items.map((it, idx) => `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+                  <input type="checkbox" class="bank-item-chk" value="${it.id}" checked style="margin-top:4px;">
+                  <strong style="font-size:0.96rem;">Q${idx + 1}. ${esc(it.question_text)}</strong>
+                </label>
+                <div class="btn-row">
+                  <span class="badge badge-neutral">${esc(it.difficulty)}</span>
+                  <span class="badge badge-primary">${it.marks} mark(s)</span>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteBankItem(${bank.id}, ${it.id})">🗑️</button>
+                </div>
+              </div>
+              <div class="q-opt-grid">
+                ${['A', 'B', 'C', 'D'].map((l) => {
+                  const val = it[`option_${l.toLowerCase()}`];
+                  const isC = it.correct_option === l;
+                  return `<div class="q-opt-box ${isC ? 'is-correct' : ''}">${isC ? '✓ ' : ''}(${l}) ${esc(val || '')}</div>`;
+                }).join('')}
+              </div>
+            </div>
+          `).join('') : '<div class="card" style="text-align:center;padding:40px;color:var(--text-muted);">No questions in this bank yet. Click "+ Add Question to Bank".</div>'}
+        `;
+      } catch (err) {
+        main.innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+      }
+    }
+
+    function openAddBankItemModal(bankId) {
+      openModal('➕ Add Question to Bank', `
+        <div id="bi-err" class="alert alert-danger hidden"></div>
+        <form id="bi-form">
+          <div class="form-group"><label class="form-label">Question Statement *</label><textarea class="form-textarea" id="bi-q" required minlength="3"></textarea></div>
+          <div class="form-row-2">
+            <div class="form-group"><label class="form-label">Option A *</label><input class="form-input" id="bi-a" required></div>
+            <div class="form-group"><label class="form-label">Option B *</label><input class="form-input" id="bi-b" required></div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group"><label class="form-label">Option C *</label><input class="form-input" id="bi-c" required></div>
+            <div class="form-group"><label class="form-label">Option D *</label><input class="form-input" id="bi-d" required></div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group"><label class="form-label">Correct Option</label><select class="form-select" id="bi-corr"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select></div>
+            <div class="form-group"><label class="form-label">Difficulty</label><select class="form-select" id="bi-diff"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></div>
+          </div>
+          <div class="form-group"><label class="form-label">Explanation</label><input class="form-input" id="bi-exp"></div>
+          <div class="btn-row" style="justify-content:flex-end;">
+            <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save to Bank</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('bi-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await api(`/question-banks/${bankId}/questions`, {
+            method: 'POST',
+            body: JSON.stringify({
+              question_text: document.getElementById('bi-q').value.trim(),
+              option_a: document.getElementById('bi-a').value.trim(),
+              option_b: document.getElementById('bi-b').value.trim(),
+              option_c: document.getElementById('bi-c').value.trim(),
+              option_d: document.getElementById('bi-d').value.trim(),
+              correct_option: document.getElementById('bi-corr').value,
+              difficulty: document.getElementById('bi-diff').value,
+              explanation: document.getElementById('bi-exp').value.trim() || null,
+            })
+          });
+          showToast('Added to Question Bank', 'success');
+          closeModal();
+          openBankDetails(bankId);
+        } catch (err) {
+          const el = document.getElementById('bi-err');
+          el.textContent = err.message;
+          el.classList.remove('hidden');
+        }
+      });
+    }
+
+    async function deleteBankItem(bankId, itemId) {
+      if (!confirm('Remove this question from the bank?')) return;
+      try {
+        await api(`/question-banks/${bankId}/questions/${itemId}`, { method: 'DELETE' });
+        showToast('Item removed', 'success');
+        openBankDetails(bankId);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function importBankItemsDirect(bankId) {
+      const targetQuizId = document.getElementById('bank-target-quiz')?.value;
+      const itemIds = Array.from(document.querySelectorAll('.bank-item-chk:checked')).map((c) => Number(c.value));
+      if (!targetQuizId || !itemIds.length) {
+        showToast('Select a quiz and at least one question', 'error');
+        return;
+      }
+      try {
+        const res = await api(`/question-banks/${bankId}/import-to-quiz/${targetQuizId}`, {
+          method: 'POST',
+          body: JSON.stringify({ item_ids: itemIds })
+        });
+        showToast(res.message || 'Imported questions into quiz!', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    // ==================== AI TOOLS STUDIO ====================
+    async function renderAIStudio() {
+      const main = document.getElementById('main-content');
+      main.innerHTML = `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">🤖 AI Studio &amp; Pedagogical Intelligence</h1>
+            <p class="page-sub">Generate quizzes from prompts, convert documents into exams, audit question quality, and translate to Hindi</p>
+          </div>
+        </div>
+        <div class="grid-equal-2">
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">✨ AI Quiz Generator</h3></div>
+            <form id="studio-ai-form">
+              <div class="form-group"><label class="form-label">Topic / Concept Prompt *</label><input class="form-input" id="st-ai-prompt" placeholder="e.g. Relational Database Normalization (1NF, 2NF, 3NF)" required></div>
+              <div class="form-row-2">
+                <div class="form-group"><label class="form-label">Questions</label><select class="form-select" id="st-ai-cnt"><option value="3">3</option><option value="5" selected>5</option><option value="10">10</option><option value="15">15</option></select></div>
+                <div class="form-group"><label class="form-label">Difficulty</label><select class="form-select" id="st-ai-diff"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></div>
+              </div>
+              <button type="submit" id="st-ai-btn" class="btn btn-primary btn-full">✨ Generate &amp; Save New Quiz</button>
+            </form>
+            <div id="st-ai-out" style="margin-top:12px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">📁 Document / Notes to Quiz</h3></div>
+            <form id="studio-file-form">
+              <div class="form-group"><label class="form-label">Upload File (PDF, DOCX, PPTX, XLSX, CSV, TXT, MD, JSON)</label><input class="form-input" id="st-file-in" type="file" accept=".pdf,.docx,.pptx,.ppt,.xlsx,.csv,.txt,.md,.json"></div>
+              <div class="form-group"><label class="form-label">OR Paste Lecture Notes</label><textarea class="form-textarea" id="st-notes-in" placeholder="Paste study notes or MCQs here…"></textarea></div>
+              <div class="form-row-2">
+                <div class="form-group"><label class="form-label">Questions</label><select class="form-select" id="st-file-cnt"><option value="3">3</option><option value="5" selected>5</option><option value="10">10</option></select></div>
+                <div class="form-group"><label class="form-label">Difficulty</label><select class="form-select" id="st-file-diff"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></div>
+              </div>
+              <button type="submit" id="st-file-btn" class="btn btn-secondary btn-full">⚡ Parse &amp; Create Quiz</button>
+            </form>
+            <div id="st-file-out" style="margin-top:12px;"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">🛡️ AI Question Quality Checker &amp; Bilingual Hindi Translator</h3></div>
+          <form id="studio-qa-form">
+            <div class="form-group"><label class="form-label">Question Text *</label><input class="form-input" id="qa-q" placeholder="Enter question stem…" required></div>
+            <div class="form-row-2">
+              <div class="form-group"><label class="form-label">Option A *</label><input class="form-input" id="qa-a" required></div>
+              <div class="form-group"><label class="form-label">Option B *</label><input class="form-input" id="qa-b" required></div>
+              <div class="form-group"><label class="form-label">Option C *</label><input class="form-input" id="qa-c" required></div>
+              <div class="form-group"><label class="form-label">Option D *</label><input class="form-input" id="qa-d" required></div>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group"><label class="form-label">Correct Option</label><select class="form-select" id="qa-corr"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select></div>
+              <div class="form-group"><label class="form-label">Explanation (Optional)</label><input class="form-input" id="qa-exp"></div>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary">🛡️ Run Quality Audit</button>
+              <button type="button" class="btn btn-soft" onclick="runStudioHindi()">🌐 Translate to Hindi</button>
+            </div>
+          </form>
+          <div id="st-qa-out" style="margin-top:14px;"></div>
+        </div>
+      `;
+
+      document.getElementById('studio-ai-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('st-ai-btn');
+        btn.disabled = true;
+        btn.textContent = 'Generating…';
+        try {
+          const res = await api('/organizer/ai/generate-quiz', {
+            method: 'POST',
+            body: JSON.stringify({
+              prompt: document.getElementById('st-ai-prompt').value.trim(),
+              num_questions: Number(document.getElementById('st-ai-cnt').value),
+              difficulty: document.getElementById('st-ai-diff').value,
+              save_directly: true,
+            })
+          });
+          document.getElementById('st-ai-out').innerHTML = `<div class="alert alert-success">✅ Created quiz <strong>${esc(res.title)}</strong> with ${res.questions.length} question(s)! <button type="button" class="btn btn-soft btn-sm" style="margin-left:8px;" onclick="navigate('quizzes')">View in My Quizzes →</button></div>`;
+          showToast('AI Quiz created!', 'success');
+        } catch (err) {
+          document.getElementById('st-ai-out').innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '✨ Generate & Save New Quiz';
+        }
+      });
+
+      document.getElementById('studio-file-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fileEl = document.getElementById('st-file-in');
+        const notes = document.getElementById('st-notes-in').value.trim();
+        const btn = document.getElementById('st-file-btn');
+        btn.disabled = true;
+        btn.textContent = 'Processing…';
+        try {
+          let res;
+          if (fileEl.files.length) {
+            const fd = new FormData();
+            fd.append('file', fileEl.files[0]);
+            fd.append('num_questions', document.getElementById('st-file-cnt').value);
+            fd.append('difficulty', document.getElementById('st-file-diff').value);
+            fd.append('save_directly', 'true');
+            res = await api('/organizer/ai/upload-file-quiz', { method: 'POST', body: fd });
+          } else if (notes.length >= 5) {
+            res = await api('/organizer/ai/import-file-quiz', {
+              method: 'POST',
+              body: JSON.stringify({
+                file_content: notes,
+                filename: 'lecture_notes.txt',
+                num_questions: Number(document.getElementById('st-file-cnt').value),
+                difficulty: document.getElementById('st-file-diff').value,
+                save_directly: true,
+              })
+            });
+          } else {
+            throw new Error('Please upload a file or paste lecture notes.');
+          }
+          document.getElementById('st-file-out').innerHTML = `<div class="alert alert-success">✅ Imported <strong>${esc(res.title)}</strong> (${res.questions.length} questions)! <button type="button" class="btn btn-soft btn-sm" style="margin-left:8px;" onclick="navigate('quizzes')">View in My Quizzes →</button></div>`;
+          showToast('Quiz imported successfully!', 'success');
+        } catch (err) {
+          document.getElementById('st-file-out').innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '⚡ Parse & Create Quiz';
+        }
+      });
+
+      document.getElementById('studio-qa-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          const res = await api('/ai/validate-question', {
+            method: 'POST',
+            body: JSON.stringify({
+              question_text: document.getElementById('qa-q').value.trim(),
+              option_a: document.getElementById('qa-a').value.trim(),
+              option_b: document.getElementById('qa-b').value.trim(),
+              option_c: document.getElementById('qa-c').value.trim(),
+              option_d: document.getElementById('qa-d').value.trim(),
+              correct_option: document.getElementById('qa-corr').value,
+              explanation: document.getElementById('qa-exp').value.trim() || null,
+            })
+          });
+          document.getElementById('st-qa-out').innerHTML = `
+            <div class="alert alert-info">
+              <strong>Quality Score: ${res.quality_score}/100 (${esc(res.grade || '')})</strong>
+              ${(res.warnings || []).length ? '<br>⚠️ ' + res.warnings.map(esc).join(' • ') : '<br>✅ Clean distractor & stem quality!'}
+              ${(res.recommendations || []).length ? '<br>💡 ' + res.recommendations.map(esc).join(' • ') : ''}
+            </div>
+          `;
+        } catch (err) {
+          document.getElementById('st-qa-out').innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+        }
+      });
+    }
+
+    async function runStudioHindi() {
+      try {
+        const res = await api('/ai/translate-question', {
+          method: 'POST',
+          body: JSON.stringify({
+            question_text: document.getElementById('qa-q').value.trim(),
+            option_a: document.getElementById('qa-a').value.trim(),
+            option_b: document.getElementById('qa-b').value.trim(),
+            option_c: document.getElementById('qa-c').value.trim(),
+            option_d: document.getElementById('qa-d').value.trim(),
+            explanation: document.getElementById('qa-exp').value.trim() || null,
+            target_lang: 'hi',
+          })
+        });
+        document.getElementById('st-qa-out').innerHTML = `
+          <div class="alert alert-success">
+            <strong>Hindi Preview:</strong> ${esc(res.question_text_hi || res.question_text || '')}<br>
+            (A) ${esc(res.option_a_hi || '')} | (B) ${esc(res.option_b_hi || '')} | (C) ${esc(res.option_c_hi || '')} | (D) ${esc(res.option_d_hi || '')}
+          </div>
+        `;
+      } catch (err) {
+        document.getElementById('st-qa-out').innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+      }
+    }
+
+    // ==================== LIVE CLASSROOM QUIZ HOST ====================
+    async function launchLiveForQuiz(quizId) {
+      await navigate('live', { quizId });
+    }
+
+    async function loadLiveQuizHost(preselectQuizId = null) {
+      const main = document.getElementById('main-content');
+      main.innerHTML = '<div class="card">Loading Live Assessment Host…</div>';
+      try {
+        const quizzes = await api('/organizer/quizzes');
+        appState.organizer.quizzes = quizzes;
+        if (preselectQuizId) {
+          await startLiveSessionFromQuiz(preselectQuizId);
+          return;
+        }
+        renderLiveQuizLobbyPicker();
+      } catch (err) {
+        main.innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+      }
+    }
+
+    function renderLiveQuizLobbyPicker() {
+      const quizzes = appState.organizer.quizzes || [];
+      const active = appState.organizer.liveSession;
+      if (active) {
+        renderActiveLiveConsole();
+        return;
+      }
+      document.getElementById('main-content').innerHTML = `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">⚡ Live Classroom Quiz Host</h1>
+            <p class="page-sub">Launch synchronous classroom quizzes with live PINs, speed-weighted scoring, and real-time leaderboards</p>
+          </div>
+          <a href="/live" target="_blank" rel="noopener noreferrer" class="btn btn-soft">🌐 Open Student Join Page</a>
+        </div>
+        ${quizzes.length ? quizzes.map((qz) => `
+          <div class="quiz-card">
+            <div class="quiz-card-info">
+              <strong style="font-size:1.05rem;">${esc(qz.title)}</strong>
+              <div class="meta-chips">
+                <span class="meta-chip">📝 ${qz.question_count} Questions</span>
+                <span class="meta-chip">📚 ${esc(qz.subject || 'General')}</span>
+                <span class="meta-chip">⏱ ${qz.duration_minutes} mins</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="startLiveSessionFromQuiz(${qz.id})">⚡ Launch Live Session</button>
+          </div>
+        `).join('') : '<div class="card" style="text-align:center;padding:40px;color:var(--text-muted);">Create a quiz with questions first to host a live session.</div>'}
+      `;
+    }
+
+    async function startLiveSessionFromQuiz(quizId) {
+      try {
+        const session = await api('/live/create', {
+          method: 'POST',
+          body: JSON.stringify({ quiz_id: quizId, mode: 'instructor_paced' })
+        });
+        appState.organizer.liveSession = session;
+        renderActiveLiveConsole();
+        if (appState.organizer.livePollTimer) clearInterval(appState.organizer.livePollTimer);
+        appState.organizer.livePollTimer = setInterval(pollActiveLiveConsole, 2000);
+        pollActiveLiveConsole();
+      } catch (err) {
+        showToast(err.message, 'error');
+        renderLiveQuizLobbyPicker();
+      }
+    }
+
+    function renderActiveLiveConsole() {
+      const sess = appState.organizer.liveSession;
+      if (!sess) return;
+      const joinUrl = sess.join_url || `${window.location.origin}/live?pin=${encodeURIComponent(sess.session_pin)}`;
+      document.getElementById('main-content').innerHTML = `
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">⚡ Live Host Console — ${esc(sess.quiz_title)}</h1>
+            <p class="page-sub">Share the PIN or HTTPS join link with your students</p>
+          </div>
+          <button type="button" class="btn btn-ghost" onclick="exitLiveConsole()">← Back to Quizzes List</button>
+        </div>
+        <div class="hero-banner" style="justify-content:center;text-align:center;flex-direction:column;">
+          <div style="font-size:0.78rem;letter-spacing:0.1em;color:#94A3B8;font-weight:800;">CLASSROOM JOIN PIN</div>
+          <div style="font-size:2.6rem;font-weight:900;color:#FBBF24;letter-spacing:2px;">${esc(sess.session_pin)}</div>
+          <div class="pwd-wrap" style="max-width:520px;width:100%;">
+            <input class="form-input" id="live-join-url" readonly value="${esc(joinUrl)}" style="color:var(--text-main);">
+            <button type="button" class="btn btn-primary" onclick="copyTextValue('live-join-url')">📋 Copy Link</button>
+            <a href="${esc(joinUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-success">Open</a>
+          </div>
+        </div>
+        <div class="grid-2-col">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title" id="live-host-status">Status: LOBBY</h3>
+              <span class="badge badge-primary" id="live-host-count">👥 0 Participants</span>
+            </div>
+            <div id="live-host-qbox" style="padding:18px;background:var(--bg-input);border:1px solid var(--border);border-radius:10px;min-height:140px;">
+              Waiting in Lobby — click <strong>Start Assessment</strong> once students have joined.
+            </div>
+            <div class="btn-row" style="margin-top:16px;">
+              <button type="button" id="lh-start-btn" class="btn btn-success" onclick="hostStartLive()">🚀 Start Assessment</button>
+              <button type="button" id="lh-next-btn" class="btn btn-primary" onclick="hostNextLive()">⏭ Next Question</button>
+              <button type="button" id="lh-end-btn" class="btn btn-danger" onclick="hostEndLive()">🏁 End &amp; Show Podium</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">🏆 Live Leaderboard</h3></div>
+            <div id="live-host-lb"><p style="color:var(--text-muted);">Waiting for participants…</p></div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function pollActiveLiveConsole() {
+      const sess = appState.organizer.liveSession;
+      if (!sess || appState.activeView !== 'live') return;
+      try {
+        const st = await api(`/live/${encodeURIComponent(sess.session_pin)}/state`);
+        const stEl = document.getElementById('live-host-status');
+        const cntEl = document.getElementById('live-host-count');
+        const qBox = document.getElementById('live-host-qbox');
+        const lbEl = document.getElementById('live-host-lb');
+        if (!stEl) return;
+        stEl.textContent = `Status: ${(st.status || 'lobby').toUpperCase()}`;
+        cntEl.textContent = `👥 ${st.total_participants || 0} Participant(s)`;
+
+        if (st.current_question) {
+          const cq = st.current_question;
+          qBox.innerHTML = `
+            <div class="badge badge-primary" style="margin-bottom:8px;">Question ${cq.question_index} of ${cq.total_questions}</div>
+            <div style="font-weight:800;font-size:1.05rem;margin-bottom:10px;">${esc(cq.question_text)}</div>
+            <div class="q-opt-grid">
+              <div class="q-opt-box">(A) ${esc(cq.option_a)}</div>
+              <div class="q-opt-box">(B) ${esc(cq.option_b)}</div>
+              <div class="q-opt-box">(C) ${esc(cq.option_c)}</div>
+              <div class="q-opt-box">(D) ${esc(cq.option_d)}</div>
+            </div>
+          `;
+        } else if (st.status === 'ended') {
+          qBox.innerHTML = '<strong style="color:var(--success);">🏁 Assessment Concluded! Final podium scores shown on the right.</strong>';
+        }
+
+        const lb = st.leaderboard || [];
+        lbEl.innerHTML = lb.length ? lb.map((p) => `
+          <div class="feed-item">
+            <strong>#${p.rank}</strong>
+            <div style="flex:1;font-weight:700;">${esc(p.nickname)}</div>
+            <span style="color:var(--primary);font-weight:800;">${p.score} pts (🔥 ${p.streak})</span>
+          </div>
+        `).join('') : '<p style="color:var(--text-muted);">Waiting for submissions…</p>';
+      } catch (_) {}
+    }
+
+    async function hostStartLive() {
+      const pin = appState.organizer.liveSession?.session_pin;
+      if (!pin) return;
+      try {
+        await api(`/live/${encodeURIComponent(pin)}/start`, { method: 'POST' });
+        document.getElementById('lh-start-btn').disabled = true;
+        pollActiveLiveConsole();
+        showToast('Live quiz started!', 'success');
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    async function hostNextLive() {
+      const pin = appState.organizer.liveSession?.session_pin;
+      if (!pin) return;
+      try {
+        const res = await api(`/live/${encodeURIComponent(pin)}/next`, { method: 'POST' });
+        pollActiveLiveConsole();
+        if (res.status === 'ended') showToast('All questions completed!', 'success');
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    async function hostEndLive() {
+      const pin = appState.organizer.liveSession?.session_pin;
+      if (!pin) return;
+      try {
+        await api(`/live/${encodeURIComponent(pin)}/end`, { method: 'POST' });
+        pollActiveLiveConsole();
+        showToast('Live session concluded!', 'success');
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    function exitLiveConsole() {
+      if (appState.organizer.livePollTimer) {
+        clearInterval(appState.organizer.livePollTimer);
+        appState.organizer.livePollTimer = null;
+      }
+      appState.organizer.liveSession = null;
+      renderLiveQuizLobbyPicker();
+    }
+
+    // ==================== TEACHER SUBMISSIONS / GRADEBOOK ====================
+    async function loadOrganizerResults(quizId = '') {
+      appState.organizer.resultQuizId = quizId;
+      const main = document.getElementById('main-content');
+      main.innerHTML = '<div class="card">Loading student submissions…</div>';
+      try {
+        const [quizzes, results] = await Promise.all([
+          api('/organizer/quizzes'),
+          api(quizId ? `/organizer/results?quiz_id=${quizId}` : '/organizer/results'),
+        ]);
+        appState.organizer.quizzes = quizzes;
+        appState.organizer.results = results;
+
+        const tot = results.length;
+        const passed = results.filter((r) => r.is_passed).length;
+        const failed = results.filter((r) => r.status !== 'in_progress' && !r.is_passed).length;
+        const avg = tot ? Math.round(results.reduce((a, r) => a + (r.percentage || 0), 0) / tot) : 0;
+
+        main.innerHTML = `
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Student Submissions &amp; Gradebook</h1>
+              <p class="page-sub">Review participant scores across your quizzes and export gradebooks to CSV</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-ghost" onclick="loadOrganizerResults(appState.organizer.resultQuizId)">🔄 Refresh</button>
+              <button type="button" class="btn btn-success" onclick="exportOrganizerGradebook()">📥 Export CSV</button>
+            </div>
+          </div>
+          <div class="kpi-grid-4">
+            <div class="kpi-card"><div class="kpi-label">Total Submissions</div><div class="kpi-val">${tot}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Passed</div><div class="kpi-val" style="color:var(--success);">${passed}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Failed</div><div class="kpi-val" style="color:var(--danger);">${failed}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Average Score</div><div class="kpi-val" style="color:var(--primary);">${avg}%</div></div>
+          </div>
+          <div class="filter-bar">
+            <select class="form-select" style="max-width:260px;" onchange="loadOrganizerResults(this.value)">
+              <option value="">All Quizzes</option>
+              ${quizzes.map((qz) => `<option value="${qz.id}" ${String(quizId) === String(qz.id) ? 'selected' : ''}>${esc(qz.title)}</option>`).join('')}
+            </select>
+            <div class="filter-pills">
+              ${['All Submissions', 'Passed Only', 'Failed Only'].map((f) => `<button type="button" class="pill-tab ${appState.organizer.resultFilter === f ? 'active' : ''}" onclick="setOrgResultFilter('${f}')">${f}</button>`).join('')}
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Student</th><th>Quiz</th><th>Class</th><th>Sem / Section</th><th>Score</th><th>Status</th><th>Submitted</th></tr></thead>
+                <tbody id="org-results-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        renderOrganizerResultsRows();
+      } catch (err) {
+        main.innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+      }
+    }
+
+    function setOrgResultFilter(f) {
+      appState.organizer.resultFilter = f;
+      document.querySelectorAll('.filter-pills .pill-tab').forEach((b) => b.classList.toggle('active', b.textContent === f));
+      renderOrganizerResultsRows();
+    }
+
+    function renderOrganizerResultsRows() {
+      const tbody = document.getElementById('org-results-tbody');
+      if (!tbody) return;
+      const f = appState.organizer.resultFilter;
+      const q = appState.searchQuery;
+      const filtered = appState.organizer.results.filter((r) => {
+        if (f === 'Passed Only' && !r.is_passed) return false;
+        if (f === 'Failed Only' && r.is_passed) return false;
+        if (q && !`${r.student_name} ${r.quiz_title} ${r.student_class || ''} ${r.student_section || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--text-muted);">No matching submissions found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.map((r) => `
+        <tr>
+          <td><strong>${esc(r.student_name)}</strong><div style="font-size:0.75rem;color:var(--text-muted);">${esc(r.student_phone || r.student_email || '')}</div></td>
+          <td>${esc(r.quiz_title)}</td>
+          <td>${esc(r.student_class || '—')}</td>
+          <td>${esc(r.student_section || '—')}</td>
+          <td><strong>${r.percentage}%</strong> (${r.score_obtained}/${r.total_marks})</td>
+          <td><span class="badge ${r.status === 'in_progress' ? 'badge-warning' : (r.is_passed ? 'badge-success' : 'badge-danger')}">${r.status === 'in_progress' ? 'IN PROGRESS' : (r.is_passed ? 'PASSED' : 'FAILED')}</span></td>
+          <td style="font-size:0.78rem;color:var(--text-muted);">${esc(fmtDate(r.end_time || r.start_time))}</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportOrganizerGradebook() {
+      if (appState.organizer.resultQuizId) {
+        downloadOfficialQuizCsv(appState.organizer.resultQuizId);
+      } else {
+        exportTableCsv(appState.organizer.results, 'quizflow_student_submissions.csv');
+      }
+    }
+
+    // ==================== MY PROFILE MODAL ====================
+    function openProfileModal() {
+      const u = appState.user || {};
+      const role = (u.role || 'organizer').toUpperCase();
+      openModal('👤 My Profile — Account Settings', `
+        <div style="background:var(--bg-input);border:1px solid var(--border);border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+          <span class="avatar" style="width:42px;height:42px;font-size:1.1rem;">${esc((u.full_name || 'U')[0].toUpperCase())}</span>
+          <div>
+            <div style="font-weight:800;font-size:1rem;">${esc(u.full_name || 'User')}</div>
+            <div style="font-size:0.78rem;color:var(--purple);font-weight:700;">Role: ${esc(role === 'ORGANIZER' ? 'TEACHER / QUIZ ORGANIZER' : role)} • Active</div>
+          </div>
+        </div>
+        <div id="prof-alert" class="alert hidden"></div>
+        <form id="prof-form">
+          <div class="form-group">
+            <label class="form-label">Email Address (Login ID)</label>
+            <input class="form-input" disabled value="${esc(u.email || '')}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Full Name *</label>
+            <input class="form-input" id="prof-name" required minlength="2" value="${esc(u.full_name || '')}">
+          </div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+          <div style="font-weight:700;font-size:0.86rem;margin-bottom:10px;">Change Password (Optional)</div>
+          <div class="form-group"><label class="form-label">Current Password</label><input class="form-input" id="prof-cur" type="password"></div>
+          <div class="form-row-2">
+            <div class="form-group"><label class="form-label">New Password</label><input class="form-input" id="prof-new" type="password" minlength="6"></div>
+            <div class="form-group"><label class="form-label">Confirm New Password</label><input class="form-input" id="prof-conf" type="password" minlength="6"></div>
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;">
+            <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">💾 Save Profile</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('prof-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const alertEl = document.getElementById('prof-alert');
+        alertEl.classList.add('hidden');
+        const payload = { full_name: document.getElementById('prof-name').value.trim() };
+        const cur = document.getElementById('prof-cur').value;
+        const np = document.getElementById('prof-new').value;
+        const cp = document.getElementById('prof-conf').value;
+        if (np) {
+          payload.current_password = cur;
+          payload.new_password = np;
+          payload.confirm_new_password = cp;
+        }
+        try {
+          const updated = await api('/auth/profile', { method: 'PUT', body: JSON.stringify(payload) });
+          appState.user = updated;
+          updateHeaderIdentity();
+          showToast('Profile updated successfully!', 'success');
+          closeModal();
+        } catch (err) {
+          alertEl.className = 'alert alert-danger';
+          alertEl.textContent = err.message;
+          alertEl.classList.remove('hidden');
+        }
+      });
+    }
+
+    function renderParticipantView() {
+      document.getElementById('main-content').innerHTML = `
+        <div class="card" style="max-width:600px;margin:24px auto;text-align:center;">
+          <h2 style="margin-bottom:8px;">Student / Participant Access</h2>
+          <p style="color:var(--text-muted);margin-bottom:18px;">Students participate directly via their teacher's shared Quiz Link (no login required) or join a Live Classroom Session using a PIN.</p>
+          <a href="/live" class="btn btn-primary">⚡ Join Live Quiz Session</a>
+        </div>
+      `;
+    }
+
+    bootSession();
+  </script>
+</body>
+</html>

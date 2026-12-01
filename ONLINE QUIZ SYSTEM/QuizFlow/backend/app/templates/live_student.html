@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuizFlow — Live Classroom Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --primary-hover: #4338CA;
+      --primary-light: #EEF2FF;
+      --success: #10B981;
+      --success-bg: #ECFDF5;
+      --danger: #EF4444;
+      --danger-bg: #FEF2F2;
+      --warning: #F59E0B;
+      --bg-main: #F8FAFC;
+      --bg-dark: #0F172A;
+      --card: #FFFFFF;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg-main); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+    .hidden { display: none !important; }
+    .navbar { background: #FFFFFF; border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; color: var(--text-main); text-decoration: none; }
+    .brand-badge { width: 32px; height: 32px; border-radius: 8px; background: var(--primary); color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: var(--primary-light); color: var(--primary); }
+    .container { max-width: 760px; width: 100%; margin: 28px auto; padding: 0 16px; flex: 1; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05); margin-bottom: 20px; }
+    h1 { font-size: 1.7rem; font-weight: 800; margin-bottom: 6px; }
+    p.sub { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 20px; }
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-size: 0.85rem; font-weight: 700; color: #334155; margin-bottom: 6px; }
+    input { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1.5px solid var(--border); font-size: 1rem; outline: none; transition: border-color .15s; }
+    input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border-radius: 10px; font-weight: 700; font-size: 0.95rem; border: none; cursor: pointer; transition: all .15s; }
+    .btn-primary { background: var(--primary); color: #FFFFFF; width: 100%; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .alert { padding: 12px 16px; border-radius: 10px; background: var(--danger-bg); color: #991B1B; border: 1px solid #FECACA; font-size: 0.9rem; font-weight: 600; margin-bottom: 16px; }
+    .live-banner { background: var(--bg-dark); color: #FFFFFF; border-radius: 14px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    .pin-chip { font-size: 1.15rem; font-weight: 800; color: #FBBF24; letter-spacing: 0.5px; }
+    .score-chip { font-size: 0.95rem; font-weight: 700; background: #1E293B; padding: 6px 14px; border-radius: 999px; color: #34D399; }
+    .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+    @media (max-width: 600px) { .opt-grid { grid-template-columns: 1fr; } }
+    .opt-btn { display: flex; align-items: center; gap: 12px; padding: 15px 16px; border-radius: 12px; border: 2px solid var(--border); background: #FFFFFF; cursor: pointer; text-align: left; font-size: 0.98rem; font-weight: 600; color: var(--text-main); transition: all .15s; }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+    .opt-btn.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+    .opt-btn.correct { border-color: var(--success); background: var(--success-bg); color: #065F46; }
+    .opt-btn.wrong { border-color: var(--danger); background: var(--danger-bg); color: #991B1B; }
+    .opt-letter { width: 32px; height: 32px; border-radius: 50%; border: 2px solid currentColor; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
+    .lb-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-radius: 10px; background: var(--bg-main); border: 1px solid var(--border); margin-bottom: 8px; }
+    .feedback { margin-top: 16px; padding: 14px 16px; border-radius: 10px; font-weight: 600; }
+    .feedback.ok { background: var(--success-bg); color: #065F46; border: 1px solid #A7F3D0; }
+    .feedback.bad { background: var(--danger-bg); color: #991B1B; border: 1px solid #FECACA; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/" class="brand"><span class="brand-badge">✦</span> QuizFlow Live</a>
+    <span class="pill">⚡ Real-Time Classroom</span>
+  </nav>
+
+  <main class="container">
+    <!-- Screen 1: Join by PIN -->
+    <section id="join-screen" class="card">
+      <h1>Join Live Quiz Session</h1>
+      <p class="sub">Enter the classroom PIN shared by your teacher and choose a nickname to participate.</p>
+      <div id="join-error" class="alert hidden"></div>
+      <form id="join-form">
+        <div class="form-group">
+          <label for="pin-input">Session PIN *</label>
+          <input id="pin-input" type="text" placeholder="e.g. LIVE-4829" required autocomplete="off" style="text-transform:uppercase;font-weight:700;letter-spacing:1px;">
+        </div>
+        <div class="form-group">
+          <label for="nickname-input">Your Name / Nickname *</label>
+          <input id="nickname-input" type="text" placeholder="e.g. Alex Morgan" maxlength="30" required>
+        </div>
+        <button id="join-btn" type="submit" class="btn btn-primary">🚀 Join Live Classroom</button>
+      </form>
+      <p style="margin-top:16px;text-align:center;font-size:0.85rem;color:var(--text-muted);">
+        Teacher or Administrator? <a href="/" style="color:var(--primary);font-weight:700;text-decoration:none;">Sign in to QuizFlow Studio →</a>
+      </p>
+    </section>
+
+    <!-- Screen 2: Live Lobby / Active Question / Podium -->
+    <section id="session-screen" class="hidden">
+      <div class="live-banner">
+        <div>
+          <div style="font-size:0.75rem;color:#94A3B8;font-weight:700;">LIVE SESSION PIN</div>
+          <div id="hdr-pin" class="pin-chip">LIVE-0000</div>
+        </div>
+        <div>
+          <div id="hdr-title" style="font-weight:800;font-size:1.05rem;">Quiz</div>
+          <div id="hdr-meta" style="font-size:0.82rem;color:#CBD5E1;">Waiting in lobby…</div>
+        </div>
+        <div id="hdr-score" class="score-chip">0 pts • 🔥 0</div>
+      </div>
+
+      <!-- Lobby Card -->
+      <div id="lobby-card" class="card" style="text-align:center;">
+        <div style="font-size:3rem;margin-bottom:10px;">⏳</div>
+        <h2 style="font-size:1.35rem;font-weight:800;margin-bottom:6px;">You're In! Waiting for Teacher to Start</h2>
+        <p id="lobby-players" class="sub">Connected to classroom session…</p>
+      </div>
+
+      <!-- Question Card -->
+      <div id="question-card" class="card hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span id="q-progress" class="pill">Question 1 of 5</span>
+          <span id="q-timer" style="font-weight:800;color:var(--primary);font-size:0.95rem;">0.0s</span>
+        </div>
+        <h2 id="q-stem" style="font-size:1.25rem;font-weight:800;line-height:1.45;">Question text…</h2>
+        <div id="q-options" class="opt-grid"></div>
+        <div id="q-feedback" class="feedback hidden"></div>
+      </div>
+
+      <!-- Final Podium Card -->
+      <div id="podium-card" class="card hidden" style="text-align:center;">
+        <div style="font-size:3.5rem;margin-bottom:10px;">🏆</div>
+        <h2 style="font-size:1.6rem;font-weight:800;margin-bottom:6px;">Session Complete!</h2>
+        <p id="final-summary" class="sub"></p>
+      </div>
+
+      <!-- Live Leaderboard -->
+      <div class="card">
+        <h3 style="font-size:1rem;font-weight:800;margin-bottom:12px;">🏅 Live Leaderboard</h3>
+        <div id="leaderboard-list">
+          <p style="color:var(--text-muted);font-size:0.9rem;">No scores recorded yet.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      pin: '',
+      token: '',
+      nickname: '',
+      currentQId: null,
+      answeredQIds: new Set(),
+      questionStartTs: Date.now(),
+      pollTimer: null,
+      tickTimer: null
+    };
+
+    // Pre-fill PIN from query (?pin=...) or path (/live/LIVE-1234)
+    (function initFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const qPin = params.get('pin');
+      const parts = window.location.pathname.split('/').filter(Boolean);
+      const pathPin = parts.length >= 2 && parts[0] === 'live' ? parts[1] : '';
+      const initialPin = (qPin || pathPin || '').trim().toUpperCase();
+      if (initialPin) {
+        document.getElementById('pin-input').value = initialPin;
+      }
+    })();
+
+    document.getElementById('join-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('join-error');
+      const btn = document.getElementById('join-btn');
+      errEl.classList.add('hidden');
+      const pin = document.getElementById('pin-input').value.trim().toUpperCase();
+      const nickname = document.getElementById('nickname-input').value.trim();
+      if (!pin || !nickname) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Joining…';
+      try {
+        const res = await fetch('/api/v1/live/join', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pin, nickname })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || 'Could not join live session.');
+        }
+        state.pin = data.session_pin;
+        state.token = data.participant_token;
+        state.nickname = data.nickname;
+
+        document.getElementById('join-screen').classList.add('hidden');
+        document.getElementById('session-screen').classList.remove('hidden');
+        document.getElementById('hdr-pin').textContent = state.pin;
+        document.getElementById('hdr-title').textContent = data.quiz_title || 'Live Assessment';
+
+        pollState();
+        state.pollTimer = setInterval(pollState, 1800);
+        state.tickTimer = setInterval(() => {
+          if (state.currentQId && !state.answeredQIds.has(state.currentQId)) {
+            const elapsed = ((Date.now() - state.questionStartTs) / 1000).toFixed(1);
+            document.getElementById('q-timer').textContent = `${elapsed}s`;
+          }
+        }, 200);
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🚀 Join Live Classroom';
+      }
+    });
+
+    async function pollState() {
+      if (!state.pin || !state.token) return;
+      try {
+        const res = await fetch(`/api/v1/live/${encodeURIComponent(state.pin)}/state?token=${encodeURIComponent(state.token)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        renderSessionState(data);
+      } catch (_) {}
+    }
+
+    function renderSessionState(data) {
+      document.getElementById('hdr-title').textContent = data.quiz_title || 'Live Assessment';
+      document.getElementById('hdr-meta').textContent = `${data.total_participants || 0} participant(s) • Status: ${(data.status || 'lobby').toUpperCase()}`;
+      if (data.my_stats) {
+        document.getElementById('hdr-score').textContent = `${data.my_stats.score} pts • 🔥 ${data.my_stats.streak}`;
+      }
+
+      const lobbyCard = document.getElementById('lobby-card');
+      const qCard = document.getElementById('question-card');
+      const podiumCard = document.getElementById('podium-card');
+
+      if (data.status === 'lobby') {
+        lobbyCard.classList.remove('hidden');
+        qCard.classList.add('hidden');
+        podiumCard.classList.add('hidden');
+        document.getElementById('lobby-players').textContent = `${data.total_participants || 1} student(s) currently in the lobby. The quiz will begin automatically when your teacher starts.`;
+      } else if (data.status === 'active' && data.current_question) {
+        lobbyCard.classList.add('hidden');
+        podiumCard.classList.add('hidden');
+        qCard.classList.remove('hidden');
+        const cq = data.current_question;
+        if (state.currentQId !== cq.question_id) {
+          state.currentQId = cq.question_id;
+          state.questionStartTs = Date.now();
+          document.getElementById('q-feedback').classList.add('hidden');
+          document.getElementById('q-progress').textContent = `Question ${cq.question_index} of ${cq.total_questions}`;
+          document.getElementById('q-stem').textContent = cq.question_text;
+          renderOptions(cq);
+        }
+      } else if (data.status === 'ended') {
+        lobbyCard.classList.add('hidden');
+        qCard.classList.add('hidden');
+        podiumCard.classList.remove('hidden');
+        if (state.pollTimer) clearInterval(state.pollTimer);
+        if (state.tickTimer) clearInterval(state.tickTimer);
+        const ms = data.my_stats || { score: 0, correct_count: 0 };
+        document.getElementById('final-summary').textContent = `${state.nickname}, you finished with ${ms.score} points and ${ms.correct_count} correct answer(s)!`;
+      }
+
+      // Leaderboard
+      const lbEl = document.getElementById('leaderboard-list');
+      const lb = data.leaderboard || [];
+      if (!lb.length) {
+        lbEl.innerHTML = '<p style="color:var(--text-muted);font-size:0.9rem;">Waiting for scores…</p>';
+      } else {
+        lbEl.innerHTML = lb.map((p) => `
+          <div class="lb-row">
+            <div><strong>#${p.rank}</strong> ${escapeHtml(p.nickname)}</div>
+            <div style="font-weight:800;color:var(--primary);">${p.score} pts <span style="color:#F59E0B;">🔥 ${p.streak}</span></div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderOptions(cq) {
+      const container = document.getElementById('q-options');
+      const opts = [
+        ['A', cq.option_a],
+        ['B', cq.option_b],
+        ['C', cq.option_c],
+        ['D', cq.option_d],
+      ].filter(([, val]) => val && String(val).trim() !== '');
+
+      const locked = state.answeredQIds.has(cq.question_id);
+      container.innerHTML = opts.map(([letter, text]) => `
+        <button type="button" class="opt-btn" data-opt="${letter}" ${locked ? 'disabled' : ''}>
+          <span class="opt-letter">${letter}</span>
+          <span>${escapeHtml(text)}</span>
+        </button>
+      `).join('');
+
+      container.querySelectorAll('.opt-btn').forEach((btn) => {
+        btn.addEventListener('click', () => submitLiveAnswer(cq.question_id, btn.dataset.opt, btn));
+      });
+    }
+
+    async function submitLiveAnswer(questionId, selectedOpt, btnEl) {
+      if (state.answeredQIds.has(questionId)) return;
+      state.answeredQIds.add(questionId);
+      const elapsed = Math.max(0.2, Math.min(119.0, (Date.now() - state.questionStartTs) / 1000));
+
+      document.querySelectorAll('#q-options .opt-btn').forEach((b) => { b.disabled = true; });
+      btnEl.classList.add('selected');
+
+      try {
+        const res = await fetch(`/api/v1/live/${encodeURIComponent(state.pin)}/answer`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            participant_token: state.token,
+            question_id: questionId,
+            selected_option: selectedOpt,
+            time_spent_sec: elapsed
+          })
+        });
+        const data = await res.json();
+        const fb = document.getElementById('q-feedback');
+        fb.classList.remove('hidden', 'ok', 'bad');
+        if (res.ok) {
+          document.getElementById('hdr-score').textContent = `${data.total_score} pts • 🔥 ${data.streak}`;
+          if (data.is_correct) {
+            btnEl.classList.add('correct');
+            fb.classList.add('ok');
+            fb.innerHTML = `✅ Correct! +${data.points_earned} pts (Total: ${data.total_score})${data.explanation ? '<br><small>' + escapeHtml(data.explanation) + '</small>' : ''}`;
+          } else {
+            btnEl.classList.add('wrong');
+            fb.classList.add('bad');
+            fb.innerHTML = `❌ Incorrect. Correct choice: <strong>${escapeHtml(data.correct_option)}</strong>${data.explanation ? '<br><small>' + escapeHtml(data.explanation) + '</small>' : ''}`;
+          }
+          pollState();
+        }
+      } catch (_) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+  </script>
+</body>
+</html>

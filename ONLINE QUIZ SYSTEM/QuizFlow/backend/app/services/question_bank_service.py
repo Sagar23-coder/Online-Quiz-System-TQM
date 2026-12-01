@@ -153,6 +153,70 @@ class QuestionBankService:
         return QuestionBankItemResponse.model_validate(item)
 
     @staticmethod
+    def update_item(
+        db: Session, bank_id: int, item_id: int, teacher_id: int, item_in: QuestionBankItemUpdate
+    ) -> QuestionBankItemResponse:
+        bank = db.query(QuestionBank).filter(QuestionBank.id == bank_id).first()
+        if not bank:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Question bank not found.")
+        if bank.teacher_id != teacher_id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied.")
+
+        item = (
+            db.query(QuestionBankItem)
+            .filter(QuestionBankItem.id == item_id, QuestionBankItem.bank_id == bank_id)
+            .first()
+        )
+        if not item:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Question bank item not found.")
+
+        for field in (
+            "question_text",
+            "question_type",
+            "option_a",
+            "option_b",
+            "option_c",
+            "option_d",
+            "correct_option",
+            "correct_answers",
+            "marks",
+            "explanation",
+            "cognitive_level",
+            "difficulty",
+        ):
+            val = getattr(item_in, field, None)
+            if val is not None:
+                if isinstance(val, str):
+                    val = val.strip()
+                if field == "correct_option":
+                    val = val.upper()
+                setattr(item, field, val)
+
+        db.commit()
+        db.refresh(item)
+        return QuestionBankItemResponse.model_validate(item)
+
+    @staticmethod
+    def delete_item(db: Session, bank_id: int, item_id: int, teacher_id: int) -> bool:
+        bank = db.query(QuestionBank).filter(QuestionBank.id == bank_id).first()
+        if not bank:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Question bank not found.")
+        if bank.teacher_id != teacher_id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied.")
+
+        item = (
+            db.query(QuestionBankItem)
+            .filter(QuestionBankItem.id == item_id, QuestionBankItem.bank_id == bank_id)
+            .first()
+        )
+        if not item:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Question bank item not found.")
+
+        db.delete(item)
+        db.commit()
+        return True
+
+    @staticmethod
     def import_items_to_quiz(
         db: Session, bank_id: int, quiz_id: int, teacher_id: int, item_ids: List[int]
     ) -> int:

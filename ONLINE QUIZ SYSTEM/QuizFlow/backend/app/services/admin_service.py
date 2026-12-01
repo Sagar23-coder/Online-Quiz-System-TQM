@@ -376,12 +376,11 @@ class AdminService:
         )
 
     @staticmethod
-    def get_all_results(db: Session) -> List[ResultListItem]:
-        attempts = (
-            db.query(QuizAttempt)
-            .order_by(QuizAttempt.created_at.desc())
-            .all()
-        )
+    def get_all_results(db: Session, quiz_id: Optional[int] = None) -> List[ResultListItem]:
+        query = db.query(QuizAttempt)
+        if quiz_id is not None:
+            query = query.filter(QuizAttempt.quiz_id == quiz_id)
+        attempts = query.order_by(QuizAttempt.created_at.desc()).all()
 
         results: List[ResultListItem] = []
         for a in attempts:

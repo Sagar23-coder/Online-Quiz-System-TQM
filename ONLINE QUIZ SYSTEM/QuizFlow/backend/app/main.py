@@ -23,11 +23,13 @@ logging.basicConfig(
 logger = logging.getLogger("quizflow.app")
 
 _TOKEN_PATH_RE = re.compile(r"(/(?:quiz|attempt)/)([^/?\s]+)")
+_QUERY_TOKEN_RE = re.compile(r"([?&](?:token|share_token|attempt_token|participant_token)=)([^&\s]+)")
 
 
 def _redact_token_paths(value: str) -> str:
     """Redact public quiz share tokens and student attempt tokens from logged paths."""
-    return _TOKEN_PATH_RE.sub(r"\1[REDACTED]", value)
+    redacted = _TOKEN_PATH_RE.sub(r"\1[REDACTED]", value)
+    return _QUERY_TOKEN_RE.sub(r"\1[REDACTED]", redacted)
 
 
 class _RedactTokenAccessFilter(logging.Filter):
@@ -156,8 +158,23 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 
 
 # Top-level root & health endpoints
+def _serve_template(filename: str, fallback_html: str) -> HTMLResponse:
+    from pathlib import Path
+    template_path = Path(__file__).resolve().parent / "templates" / filename
+    if template_path.exists():
+        with open(template_path, "r", encoding="utf-8") as f:
+            return HTMLResponse(content=f.read(), headers={"Cache-Control": "no-cache"})
+    return HTMLResponse(content=fallback_html)
+
+
 @app.get("/", tags=["Root"])
-def root():
+def root(request: Request):
+    accept = request.headers.get("accept", "")
+    if "text/html" in accept:
+        return _serve_template(
+            "web_app.html",
+            "<h3>QuizFlow 2.0</h3><p>Web application loading...</p>",
+        )
     return {
         "app": settings.PROJECT_NAME,
         "version": "1.0.0",
@@ -165,6 +182,25 @@ def root():
         "docs": "/docs",
         "api_v1": settings.API_V1_STR,
     }
+
+
+@app.get("/app", response_class=HTMLResponse, tags=["Web Portal"])
+@app.get("/login", response_class=HTMLResponse, tags=["Web Portal"])
+@app.get("/dashboard", response_class=HTMLResponse, tags=["Web Portal"])
+def web_portal_page():
+    return _serve_template(
+        "web_app.html",
+        "<h3>QuizFlow 2.0</h3><p>Web application loading...</p>",
+    )
+
+
+@app.get("/live", response_class=HTMLResponse, tags=["Live Quiz Web"])
+@app.get("/live/{session_pin}", response_class=HTMLResponse, tags=["Live Quiz Web"])
+def live_quiz_web_page(session_pin: str = ""):
+    return _serve_template(
+        "live_student.html",
+        "<h3>QuizFlow Live Classroom</h3><p>Loading live session...</p>",
+    )
 
 
 @app.get("/health", tags=["Health"])
@@ -221,12 +257,10 @@ app.include_router(api_router, prefix=settings.API_V1_STR)
 # Public Student Quiz Web Interface (Direct link access without login)
 @app.get("/quiz/{share_token}", response_class=HTMLResponse, tags=["Public Quiz Web"])
 def public_quiz_web_page(share_token: str):
-    from pathlib import Path
-    template_path = Path(__file__).resolve().parent / "templates" / "public_quiz.html"
-    if template_path.exists():
-        with open(template_path, "r", encoding="utf-8") as f:
-            return HTMLResponse(content=f.read())
-    return HTMLResponse(content="<h3>QuizFlow Student Assessment Portal</h3><p>Loading assessment...</p>")
+    return _serve_template(
+        "public_quiz.html",
+        "<h3>QuizFlow Student Assessment Portal</h3><p>Loading assessment...</p>",
+    )
 
 
 if __name__ == "__main__":

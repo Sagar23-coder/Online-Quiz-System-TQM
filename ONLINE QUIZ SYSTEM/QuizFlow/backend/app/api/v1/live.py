@@ -2,11 +2,12 @@
 Live Assessment Endpoints for QuizFlow 2.0.
 """
 from typing import Optional
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_organizer, get_db
+from app.core.config import settings
 from app.models.user import User
 from app.services.live_quiz_service import LiveQuizService
 
@@ -33,10 +34,14 @@ class LiveAnswerRequest(BaseModel):
 @router.post("/create", summary="Teacher: Create a synchronized live assessment session")
 def create_live_session(
     req: LiveCreateRequest,
+    request: Request,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_organizer),
 ):
-    return LiveQuizService.create_session(db, teacher_id=current_user.id, quiz_id=req.quiz_id, mode=req.mode)
+    session_data = LiveQuizService.create_session(db, teacher_id=current_user.id, quiz_id=req.quiz_id, mode=req.mode)
+    base_url = settings.get_public_base_url(str(request.base_url)).rstrip("/")
+    session_data["join_url"] = f"{base_url}/live?pin={session_data['session_pin']}"
+    return session_data
 
 
 @router.post("/join", summary="Student: Join a live assessment with PIN & nickname")
