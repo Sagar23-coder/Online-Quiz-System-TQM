@@ -1,0 +1,27 @@
+QUIZFLOW - READ THIS FIRST
+==========================
+
+The previous ZIP opened the legacy desktop GUI. That's why it still looked like the GitHub version.
+
+TO OPEN THE BLUE / TEAL 3D DESIGN:
+1. Unzip the WHOLE ZIP to a fresh folder. Do not merge with an older QuizFlow folder.
+2. Double-click START_QUIZFLOW.bat in this folder.
+3. Your browser will open at http://127.0.0.1:8765/ (or a nearby port if 8765 is occupied).
+4. Use the browser window, NOT the old CustomTkinter app.
+
+To sign in: click Sign In in the browser.
+The blue/teal teacher and admin dashboards require local credentials.
+The landing and sign-in screen work without a login.
+
+To open the OLD DESKTOP APP intentionally:
+QuizFlow\START_QUIZFLOW_DESKTOP_LEGACY.bat
+
+If nothing opens:
+- Install dependencies: python -m pip install -r QuizFlow\backend\requirements.txt
+- Run: cd QuizFlow && python launch_quizflow_3d_web.py
+- Ensure the command prompt stays running.
+- Do not open the Render URL or an existing :8000 tab; those aren't this newly extracted local web build.
+
+Design reference: blue/teal 8-screen QuizFlow image supplied by user.
+Visual fidelity: landing & login verified; eight-screen pixel-identical verification NOT complete.
+No GitHub push or Render deployment is performed.
