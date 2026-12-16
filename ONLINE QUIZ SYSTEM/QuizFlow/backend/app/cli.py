@@ -5,7 +5,7 @@ import argparse
 import getpass
 import sys
 
-from app.core.security import get_password_hash
+from app.core.security import get_password_hash, validate_password_complexity
 from app.database.init_db import init_db
 from app.database.session import SessionLocal
 from app.models.question import Question
@@ -17,7 +17,8 @@ def create_admin():
     parser = argparse.ArgumentParser(description="Create or bootstrap an administrator account.")
     parser.add_argument("--email", help="Administrator email address")
     parser.add_argument("--name", help="Administrator full name")
-    parser.add_argument("--password", help="Administrator password (omit to prompt securely)")
+    parser.add_argument("--password", help="Administrator password (omit to prompt securely; command line args can appear in process lists)")
+    parser.add_argument("--upgrade-existing", action="store_true", help="Explicitly authorize converting an existing user to admin")
     args = parser.parse_args(sys.argv[2:])
 
     email = args.email or input("Enter administrator email: ").strip()
@@ -31,8 +32,9 @@ def create_admin():
             print("Error: Passwords do not match.")
             sys.exit(1)
 
-    if len(password) < 6:
-        print("Error: Password must be at least 6 characters.")
+    valid, reason = validate_password_complexity(password)
+    if not valid or len(password) < 12 or len(password) > 128:
+        print("Error: Administrator password must be 12-128 characters and include letters plus a digit or symbol.")
         sys.exit(1)
 
     db = SessionLocal()
@@ -40,6 +42,9 @@ def create_admin():
         init_db(db)
         existing = db.query(User).filter(User.email == email.lower()).first()
         if existing:
+            if not args.upgrade_existing:
+                print("Error: Email is already registered. Use --upgrade-existing only if this account is verified and trusted.")
+                sys.exit(1)
             existing.role = UserRole.ADMIN.value
             existing.full_name = name
             existing.hashed_password = get_password_hash(password)

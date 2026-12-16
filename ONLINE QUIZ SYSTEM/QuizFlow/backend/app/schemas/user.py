@@ -24,8 +24,8 @@ class UserBase(BaseModel):
 
 
 class UserCreate(UserBase):
-    password: str = Field(..., min_length=6, max_length=128)
-    confirm_password: str = Field(..., min_length=6, max_length=128)
+    password: str = Field(..., min_length=8, max_length=128)
+    confirm_password: str = Field(..., min_length=8, max_length=128)
     role: Optional[str] = Field(default="participant")
 
     @field_validator("confirm_password")
@@ -49,8 +49,8 @@ class UserCreate(UserBase):
 
 
 class UserLogin(BaseModel):
-    email: str
-    password: str
+    email: str = Field(..., min_length=5, max_length=255)
+    password: str = Field(..., min_length=1, max_length=128)
 
     @field_validator("email")
     @classmethod
@@ -75,8 +75,8 @@ class UserStatusUpdate(BaseModel):
 class UserProfileUpdate(BaseModel):
     full_name: Optional[str] = None
     current_password: Optional[str] = None
-    new_password: Optional[str] = None
-    confirm_new_password: Optional[str] = None
+    new_password: Optional[str] = Field(None, max_length=128)
+    confirm_new_password: Optional[str] = Field(None, max_length=128)
 
 
 class Token(BaseModel):

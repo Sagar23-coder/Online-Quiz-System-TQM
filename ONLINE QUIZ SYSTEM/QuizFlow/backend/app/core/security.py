@@ -63,7 +63,8 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
                 salt.encode("utf-8"),
                 iterations,
             ).hex()
-            return computed == target_hash
+            import hmac
+            return hmac.compare_digest(computed, target_hash)
         except Exception:
             return False
 
@@ -94,6 +95,7 @@ def create_access_token(
     email: str,
     name: str,
     expires_delta: Optional[timedelta] = None,
+    password_hash: Optional[str] = None,
 ) -> str:
     """Create a signed JWT access token containing subject and user claims."""
     if expires_delta:
@@ -109,8 +111,19 @@ def create_access_token(
         "exp": expire,
         "iat": datetime.now(timezone.utc),
     }
+    if password_hash is not None:
+        to_encode["av"] = password_auth_version(password_hash)
     encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
     return encoded_jwt
+
+
+def password_auth_version(password_hash: str) -> str:
+    """Bind each token to current password hash, revoking old tokens on password change."""
+    import hashlib
+    import hmac
+    return hmac.new(
+        settings.SECRET_KEY.encode('utf-8'), password_hash.encode('utf-8'), hashlib.sha256
+    ).hexdigest()
 
 
 def decode_access_token(token: str) -> Optional[Dict[str, Any]]:
@@ -120,6 +133,7 @@ def decode_access_token(token: str) -> Optional[Dict[str, Any]]:
             token,
             settings.SECRET_KEY,
             algorithms=[settings.ALGORITHM],
+            options={"require": ["sub", "exp", "iat"]},
         )
         return payload
     except (jwt.PyJWTError, Exception):
