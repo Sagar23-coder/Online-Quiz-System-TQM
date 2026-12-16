@@ -1,0 +1,632 @@
+/* QuizFlow Reference Edition · Midnight Ocean + Teal · Dec 2026
+   Recreated using the user's approved visual storyboard. All functionality
+   remains in the existing JS and APIs; these styles only affect presentation. */
+:root {
+  --navy: #081c31;
+  --navy-deep: #051321;
+  --navy-mid: #0c314a;
+  --navy-hover: #12445a;
+  --indigo: #0b6c8b;
+  --purple: #0da6a4;
+  --purple-bright: #20c3b8;
+  --purple-soft: #89e7e3;
+  --lavender: #e7f5f9;
+  --lavender-mid: #cfeaf0;
+  --bg-soft: #f3f8fb;
+  --surface: #fff;
+  --text-primary: #11293d;
+  --text-muted: #647d90;
+  --text-dim: #93a8b6;
+  --border: #d9e7ec;
+  --border-strong: #bed5df;
+  --shadow-3d-card: 0 20px 42px -25px rgba(4, 41, 61, .27), 0 7px 17px -10px rgba(14, 85, 112, .14), inset 0 1px 0 rgba(255, 255, 255, .95);
+  --shadow-3d-purple: 0 11px 28px -10px rgba(4, 153, 157, .44), inset 0 1px 0 rgba(255, 255, 255, .3);
+  --shadow-3d-icon: 0 9px 19px -7px rgba(5, 93, 129, .25), inset 0 2px 0 rgba(255, 255, 255, .64);
+}
+
+body {
+  background: radial-gradient(ellipse at 90% -10%, #e6f7fb 0%, transparent 38%), #f3f8fb;
+}
+
+.font-editorial {
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  letter-spacing: -.042em;
+  font-weight: 800;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline-color: #0da6a4;
+}
+
+.qf-btn {
+  font-weight: 700;
+  transition: transform .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s, background-color .2s, border-color .2s;
+}
+
+.qf-btn-primary,
+.qf-btn-success {
+  background: linear-gradient(140deg, #0fced0 0%, #0c9c9d 58%, #067186 100%) !important;
+  color: #fff !important;
+  border: 1px solid rgba(4, 92, 117, .2) !important;
+  box-shadow: 0 9px 21px -7px rgba(3, 145, 160, .43), inset 0 1px 1px rgba(255, 255, 255, .35) !important;
+}
+
+.qf-btn-primary:hover:not(:disabled),
+.qf-btn-success:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px -9px rgba(3, 145, 160, .5), inset 0 1px 1px rgba(255, 255, 255, .42) !important;
+}
+
+.qf-btn-secondary,
+.qf-btn-glass {
+  border-color: #b9d6df;
+}
+
+.qf-btn-soft {
+  background: linear-gradient(155deg, #e7f7fa, #d6f0f1);
+  color: #096b83;
+}
+
+.qf-card,
+.qf-card-3d,
+.qf-kpi-card,
+.qf-action-card,
+.qf-quiz-row {
+  border-color: rgba(178, 209, 220, .72) !important;
+  box-shadow: var(--shadow-3d-card);
+}
+
+.qf-card-3d:hover {
+  border-color: #99d8db !important;
+}
+
+.qf-inst-banner {
+  background: linear-gradient(115deg, #e9f7fa, #f3fcfd) !important;
+  border: 1px solid #c7e7ea !important;
+  border-radius: 20px;
+  min-height: 250px;
+  padding: 25px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 24px;
+  overflow: hidden;
+}
+
+.qf-campus-wrap {
+  flex: 0 0 260px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.qf-reference-campus-art {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.qf-badge-purple {
+  background: #e0f5f5 !important;
+  color: #076d83 !important;
+}
+
+.qf-input:focus,
+.qf-textarea:focus,
+.qf-select:focus {
+  border-color: #0ca8a8 !important;
+  box-shadow: 0 0 0 3px rgba(17, 194, 185, .13) !important;
+}
+
+.qf-progress-fill {
+  background: linear-gradient(90deg, #0683aa, #13bbb2) !important;
+}
+
+.qf-option-card:hover {
+  border-color: #64c7d1 !important;
+  background: #f2fbfb !important;
+}
+
+.qf-option-card.selected {
+  border-color: #0ca9a6 !important;
+  background: linear-gradient(90deg, #d5f3f3, #e8fbfb) !important;
+  box-shadow: 0 0 0 1px rgba(9, 169, 167, .1) !important;
+}
+
+.qf-option-card.selected .qf-radio-dot {
+  border-color: #069e9d !important;
+}
+
+.qf-option-card.selected .qf-radio-dot::after {
+  background: #079b9f !important;
+}
+
+/* Signature hero — matching the photographic 3D reference as closely as source resolution allows. */
+.qf-landing {
+  background: linear-gradient(180deg, #e5f4f8, #f3f9fb 420px, #f6fafb);
+}
+
+.qf-hero-band {
+  background: radial-gradient(ellipse 52% 70% at 79% 44%, rgba(5, 160, 179, .27), transparent 76%),
+    radial-gradient(ellipse 55% 45% at 13% 98%, rgba(10, 119, 160, .19), transparent 79%),
+    linear-gradient(118deg, #031523 0%, #092a40 62%, #0a3545 100%) !important;
+  padding-bottom: 54px;
+  min-height: 545px;
+}
+
+.qf-hero-band::before {
+  content: '';
+  position: absolute;
+  width: 590px;
+  height: 590px;
+  border: 1px solid rgba(21, 204, 205, .25);
+  border-radius: 50%;
+  right: -90px;
+  top: 9px;
+  transform: rotate(-23deg) scaleY(.53);
+  pointer-events: none;
+  box-shadow: 0 0 35px rgba(13, 202, 196, .11);
+}
+
+.qf-hero-band::after {
+  content: '';
+  position: absolute;
+  left: -13%;
+  bottom: -122px;
+  width: 125%;
+  height: 230px;
+  border-radius: 50% 50% 0 0;
+  background: linear-gradient(90deg, rgba(14, 95, 123, .32), rgba(16, 168, 184, .09), transparent);
+  transform: rotate(-7deg);
+  pointer-events: none;
+}
+
+.qf-land-nav {
+  max-width: 1320px;
+  padding: 25px 34px;
+  position: relative;
+  z-index: 3;
+}
+
+.qf-land-nav .qf-brand-link {
+  font-size: 1.42rem;
+  letter-spacing: -.055em;
+}
+
+.qf-land-links a {
+  font-weight: 650;
+  letter-spacing: .005em;
+}
+
+.qf-land-links a:hover,
+.qf-land-links a.active {
+  color: #82ebe8 !important;
+}
+
+.qf-hero {
+  max-width: 1320px;
+  min-height: 393px;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 26px;
+  padding: 10px 34px 30px;
+  position: relative;
+  z-index: 2;
+}
+
+.qf-hero .qf-eyebrow {
+  display: inline-flex;
+  border-radius: 999px;
+  background: rgba(14, 167, 169, .25);
+  border: 1px solid rgba(83, 226, 226, .24);
+  color: #a7f0ec;
+  letter-spacing: .085em;
+  padding: 8px 13px;
+  font-size: .7rem;
+  margin-bottom: 16px;
+}
+
+.qf-hero-title {
+  font-size: clamp(2.6rem, 4.3vw, 4rem);
+  line-height: 1.075;
+  letter-spacing: -.065em;
+  font-weight: 800;
+  max-width: 630px;
+  margin-bottom: 18px;
+}
+
+.qf-hero-title span {
+  color: #5de6e1 !important;
+  text-shadow: 0 8px 26px rgba(8, 204, 202, .16) !important;
+}
+
+.qf-hero-desc {
+  font-size: .96rem;
+  max-width: 450px;
+  line-height: 1.7;
+  color: #c0dce8 !important;
+  margin-bottom: 25px;
+}
+
+.qf-hero-actions {
+  gap: 12px;
+}
+
+.qf-hero-art {
+  isolation: isolate;
+  min-height: 320px;
+  align-items: center;
+  justify-content: center;
+}
+
+.qf-reference-hero-art {
+  width: min(100%, 580px);
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 20px 25px rgba(1, 18, 32, .36));
+  transform: translateX(0) rotate(-1deg);
+  transition: transform .5s cubic-bezier(.19, 1, .22, 1);
+  will-change: transform;
+}
+
+.qf-hero-art:hover .qf-reference-hero-art {
+  transform: translateY(-5px) rotate(0deg) scale(1.025);
+}
+
+.qf-highlights-dock {
+  max-width: 1250px;
+  margin: -17px auto 40px;
+  padding: 18px 22px;
+  border: 1px solid #b8d7e3;
+  background: linear-gradient(145deg, rgba(255, 255, 255, .97), rgba(234, 246, 250, .98));
+  position: relative;
+  z-index: 4;
+  box-shadow: 0 20px 40px -26px rgba(12, 71, 93, .32);
+}
+
+.qf-highlight-item {
+  min-width: 0;
+}
+
+.qf-section {
+  max-width: 1250px;
+}
+
+.qf-eyebrow.dark {
+  color: #0789a1;
+}
+
+/* Sign-in: genuine dimensional reference artwork and functional forms. */
+.qf-auth-page {
+  background: radial-gradient(circle at 7% 10%, #d2f4f6, transparent 46%), linear-gradient(165deg, #f1f8fb, #e6f2f6);
+}
+
+.qf-auth-shell-2col {
+  max-width: 1040px;
+  box-shadow: 0 30px 65px -28px rgba(3, 34, 55, .33);
+}
+
+.qf-auth-visual {
+  background: radial-gradient(ellipse 67% 56% at 55% 59%, rgba(5, 197, 197, .22), transparent 74%), linear-gradient(143deg, #041727, #0c3a50 72%, #075265) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.qf-auth-visual::after {
+  content: '';
+  position: absolute;
+  inset: 19% -30% auto;
+  width: 150%;
+  height: 50%;
+  border: 1px solid rgba(55, 223, 219, .2);
+  border-radius: 50%;
+  transform: rotate(-15deg);
+  pointer-events: none;
+}
+
+.qf-reference-auth-art {
+  display: block;
+  width: clamp(220px, 80%, 330px);
+  height: auto;
+  max-height: 310px;
+  object-fit: contain;
+  filter: drop-shadow(0 13px 22px rgba(0, 0, 0, .15));
+  position: relative;
+  z-index: 1;
+}
+
+.qf-auth-card {
+  background: linear-gradient(165deg, #fff, #f5fafc);
+}
+
+.qf-auth-shell-2col .qf-seg-tab.active {
+  background: linear-gradient(140deg, #0baeb0, #087a93) !important;
+  color: #fff !important;
+}
+
+/* Dashboard: subtle premium surfaces, dark navy navigation, not a neon board. */
+.qf-app,
+.qf-main {
+  background: #f4f9fb;
+}
+
+.qf-sidebar {
+  width: 238px;
+  background: linear-gradient(177deg, #071b2e 0%, #0b3048 63%, #071b2e 100%) !important;
+  box-shadow: 6px 0 28px rgba(6, 37, 57, .12) !important;
+}
+
+.qf-sidebar-brand {
+  letter-spacing: -.048em;
+}
+
+.qf-sidebar-role {
+  color: #98b8c7 !important;
+}
+
+.qf-sidebar .qf-nav-item.active,
+.qf-sidebar .qf-nav-item[aria-current="page"] {
+  background: linear-gradient(100deg, #0ec7be, #087e97) !important;
+  color: #fff !important;
+  box-shadow: 0 8px 19px rgba(0, 131, 148, .18);
+}
+
+.qf-sidebar .qf-nav-item:hover:not(.active) {
+  background: rgba(72, 174, 185, .13) !important;
+}
+
+.qf-topbar {
+  background: rgba(255, 255, 255, .94) !important;
+  border-bottom: 1px solid #dcebf0;
+}
+
+.qf-workspace {
+  max-width: 1460px;
+  padding: 25px 30px 50px;
+}
+
+.qf-page-title {
+  letter-spacing: -.04em;
+}
+
+.qf-kpi-card {
+  background: linear-gradient(153deg, #fff, #f3fafc) !important;
+}
+
+.qf-kpi-card:hover {
+  border-color: #9cced9 !important;
+}
+
+.qf-3d-badge svg {
+  color: #087e95;
+}
+
+.qf-teacher-welcome {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(118deg, #062137, #0b5066 76%, #0a8391) !important;
+  min-height: 148px;
+  gap: 24px !important;
+  padding: 22px 27px !important;
+  border-radius: 19px;
+}
+
+.qf-teacher-welcome>div:first-child {
+  max-width: 57%;
+  position: relative;
+  z-index: 2;
+}
+
+.qf-teacher-welcome>button {
+  position: relative;
+  z-index: 2;
+}
+
+.qf-reference-teacher-art {
+  width: 158px;
+  height: 140px;
+  object-fit: contain;
+  position: absolute;
+  right: 18px;
+  bottom: -8px;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .18));
+  pointer-events: none;
+}
+
+.qf-inst-banner {
+  background: linear-gradient(115deg, #e9f7fa, #f3fcfd) !important;
+  border: 1px solid #c7e7ea !important;
+  border-radius: 20px;
+  overflow: hidden;
+  min-height: 142px;
+}
+
+.qf-campus-wrap {
+  max-width: 250px;
+  min-width: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qf-reference-campus-art {
+  width: 100%;
+  max-width: 245px;
+  max-height: 120px;
+  object-fit: contain;
+}
+
+.qf-reference-builder-art {
+  width: min(100%, 140px);
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.qf-builder-wrap .qf-step-item.active .qf-step-circle {
+  background: linear-gradient(140deg, #0bc1c5, #087e92) !important;
+}
+
+.qf-perf-purple {
+  background: linear-gradient(125deg, #04384c, #0a8494) !important;
+}
+
+.qf-reference-trophy-art {
+  width: 118px;
+  height: 110px;
+  object-fit: contain;
+}
+
+.qf-reference-shield-art {
+  display: block;
+  width: 205px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 18px rgba(5, 52, 76, .16));
+}
+
+/* Exam screens must remain low-distraction despite genuine 3D visual assets. */
+.qf-student-shell {
+  background: radial-gradient(ellipse at 14% 15%, #e2f5f8, transparent 40%), #f4f9fb;
+}
+
+.qf-student-topbar {
+  background: rgba(255, 255, 255, .97);
+  box-shadow: 0 4px 18px -14px rgba(11, 81, 103, .2);
+}
+
+.qf-student-stage {
+  align-items: start;
+}
+
+.qf-student-container .qf-card {
+  border: 1px solid #d3e5eb;
+  border-radius: 17px;
+}
+
+.qf-student-aside-art {
+  max-width: 310px;
+  align-self: center;
+}
+
+.qf-reference-student-art {
+  width: 100%;
+  height: auto;
+  max-width: 310px;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 20px rgba(3, 40, 62, .14));
+}
+
+.qf-progress-track {
+  background: #d8ecef !important;
+}
+
+.qf-timer-pill {
+  color: #086983;
+  border-color: #8ad9df;
+  background: #effbfd;
+}
+
+@media (max-width:1050px) {
+  .qf-hero {
+    grid-template-columns: 1fr 1fr;
+    padding: 6px 24px 28px;
+  }
+
+  .qf-hero-title {
+    font-size: clamp(2.25rem, 4.3vw, 3.55rem);
+  }
+
+  .qf-reference-teacher-art {
+    opacity: .65;
+  }
+}
+
+@media (max-width:750px) {
+  .qf-hero {
+    grid-template-columns: 1fr;
+    text-align: left;
+    gap: 8px;
+    padding: 12px 22px 26px;
+  }
+
+  .qf-hero-title {
+    font-size: clamp(2.15rem, 9vw, 3.2rem);
+    max-width: 550px;
+  }
+
+  .qf-hero-art {
+    min-height: auto;
+    padding: 0;
+    max-width: 540px;
+    margin: 0 auto;
+  }
+
+  .qf-reference-hero-art {
+    width: 100%;
+    max-height: 285px;
+    object-fit: contain;
+  }
+
+  .qf-land-nav {
+    padding: 18px 20px;
+  }
+
+  .qf-hero-band {
+    min-height: 0;
+    padding-bottom: 56px;
+  }
+
+  .qf-highlights-dock {
+    margin: -20px 15px 22px;
+    width: calc(100% - 30px);
+  }
+
+  .qf-workspace {
+    padding: 18px 14px 34px;
+  }
+
+  .qf-teacher-welcome {
+    padding: 20px !important;
+    min-height: 165px;
+  }
+
+  .qf-teacher-welcome>div:first-child {
+    max-width: 75%;
+  }
+
+  .qf-reference-teacher-art {
+    width: 113px;
+    height: 108px;
+    right: 0;
+    bottom: 0;
+    opacity: .55;
+  }
+
+  .qf-campus-wrap {
+    display: none;
+  }
+
+  .qf-student-aside-art {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+
+  .qf-reference-hero-art,
+  .qf-btn {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+body.high-contrast .qf-card,
+body.high-contrast .qf-kpi-card {
+  box-shadow: none !important;
+}
