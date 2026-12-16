@@ -293,6 +293,8 @@ class AttemptService:
         attempt = db.query(QuizAttempt).filter(QuizAttempt.id == attempt_id).first()
         if not attempt:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Attempt not found")
+        if attempt.status == AttemptStatus.IN_PROGRESS.value and not is_admin and attempt.student_id == student_id:
+            raise HTTPException(status_code=409, detail="Submit the attempt before viewing results.")
 
         quiz = db.query(Quiz).filter(Quiz.id == attempt.quiz_id).first()
         is_owner = (quiz and quiz.created_by_id == student_id) if student_id else False

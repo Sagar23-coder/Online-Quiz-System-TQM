@@ -54,6 +54,10 @@ def get_shuffled_options(seed: int, q_id: int, opt_a: str, opt_b: str, opt_c: st
     q_rng = random.Random((seed or 0) ^ (q_id * 10007))
     shuffled_keys = list(valid_keys)
     q_rng.shuffle(shuffled_keys)
+    # Avoid the occasional identity permutation so "shuffle options" always
+    # visibly rearranges choices. The seed makes the same attempt resumable.
+    if len(shuffled_keys) > 1 and shuffled_keys == valid_keys:
+        shuffled_keys = shuffled_keys[1:] + shuffled_keys[:1]
 
     display_opts = {
         "option_a": orig[shuffled_keys[0]],
@@ -355,8 +359,12 @@ class PublicQuizService:
 
         # Deterministic Question & Option Scrambling per student attempt
         safe_questions = []
+        shuffle_options = getattr(quiz, "shuffle_options", True)
         for q in questions:
-            disp_opts, _ = get_shuffled_options(seed, q.id, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_option)
+            if shuffle_options:
+                disp_opts, _ = get_shuffled_options(seed, q.id, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_option)
+            else:
+                disp_opts = {"option_a": q.option_a, "option_b": q.option_b, "option_c": q.option_c, "option_d": q.option_d}
             safe_questions.append(
                 QuestionStudentResponse(
                     id=q.id,
@@ -371,7 +379,7 @@ class PublicQuizService:
                 )
             )
 
-        if len(safe_questions) > 1:
+        if getattr(quiz, "shuffle_questions", True) and len(safe_questions) > 1:
             q_rng = random.Random(seed)
             q_rng.shuffle(safe_questions)
 
@@ -401,17 +409,27 @@ class PublicQuizService:
         quiz = db.query(Quiz).filter(Quiz.id == attempt.quiz_id).first()
         if not quiz:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Quiz not found.")
+        if getattr(quiz, "mode", "exam") != "practice":
+            raise HTTPException(status_code=403, detail="Answer checking is only available in practice mode.")
+        now = datetime.now(timezone.utc)
+        deadline = attempt.deadline_time
+        if deadline.tzinfo is None:
+            deadline = deadline.replace(tzinfo=timezone.utc)
+        if attempt.status != AttemptStatus.IN_PROGRESS.value or now > deadline + timedelta(seconds=15):
+            raise HTTPException(status_code=409, detail="Attempt is no longer active.")
 
         question = db.query(Question).filter(Question.id == req.question_id, Question.quiz_id == quiz.id).first()
         if not question:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Question not found in this assessment.")
 
         seed = attempt.question_order_seed or 0
-        _, disp_correct = get_shuffled_options(seed, question.id, question.option_a, question.option_b, question.option_c, question.option_d, question.correct_option)
-        is_correct = (
-            req.selected_option.strip().upper() == disp_correct.upper()
-            or req.selected_option.strip().upper() == question.correct_option.strip().upper()
-        )
+        if getattr(quiz, "shuffle_options", True):
+            _, disp_correct = get_shuffled_options(seed, question.id, question.option_a, question.option_b, question.option_c, question.option_d, question.correct_option)
+        else:
+            disp_correct = question.correct_option.strip().upper()
+        # Only compare against the letter shown to this student. Accepting the
+        # original unshuffled letter also allowed wrong answers to score points.
+        is_correct = req.selected_option.strip().upper() == disp_correct
         hint = None
         if not is_correct:
             hint = f"Focus on core principles of {question.topic or 'this concept'}. Review options carefully."
@@ -433,6 +451,10 @@ class PublicQuizService:
         attempt = db.query(QuizAttempt).filter(QuizAttempt.attempt_token == attempt_token).first()
         if not attempt:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Attempt not found.")
+        if attempt.status != AttemptStatus.IN_PROGRESS.value:
+            raise HTTPException(status_code=409, detail="Attempt is no longer active.")
+        if len(json.dumps(req.details or {})) > 2048:
+            raise HTTPException(status_code=413, detail="Integrity event too large.")
 
         current_events = []
         if attempt.integrity_events:
@@ -441,6 +463,8 @@ class PublicQuizService:
             except Exception:
                 current_events = []
 
+        if len(current_events) >= 250:
+            raise HTTPException(status_code=429, detail="Integrity event limit reached.")
         now_str = datetime.now(timezone.utc).isoformat()
         event_entry = {
             "event": req.event_type,
@@ -525,8 +549,23 @@ class PublicQuizService:
         if not attempt:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Quiz attempt not found.")
 
-        # Persist latest answers from submit payload before grading
+        # Finished attempts are immutable (including retrying submit).
+        if attempt.status != AttemptStatus.IN_PROGRESS.value:
+            return PublicQuizService.get_public_result(db, attempt_token)
+        now = datetime.now(timezone.utc)
+        deadline = attempt.deadline_time
+        if deadline.tzinfo is None:
+            deadline = deadline.replace(tzinfo=timezone.utc)
+        if now > deadline + timedelta(seconds=15):
+            PublicQuizService._grade_and_finalize(db, attempt, status=AttemptStatus.EXPIRED.value)
+            return PublicQuizService.get_public_result(db, attempt_token)
+
+        # Latest answers are accepted only before deadline and for questions in this quiz.
+        allowed_ids = {qid for (qid,) in db.query(Question.id).filter(Question.quiz_id == attempt.quiz_id).all()}
         if req and req.answers:
+            for q_id_val, opt_val in req.answers.items():
+                if int(q_id_val) not in allowed_ids or opt_val not in {"A", "B", "C", "D", None}:
+                    raise HTTPException(status_code=422, detail="Invalid submitted question or option.")
             now = datetime.now(timezone.utc)
             for q_id_val, opt_val in req.answers.items():
                 if opt_val:
@@ -550,10 +589,6 @@ class PublicQuizService:
                             answered_at=now,
                         ))
             db.commit()
-
-        if attempt.status != AttemptStatus.IN_PROGRESS.value:
-            # Already submitted or finalized: return existing result
-            return PublicQuizService.get_public_result(db, attempt_token)
 
         now = datetime.now(timezone.utc)
         deadline = attempt.deadline_time
@@ -600,11 +635,11 @@ class PublicQuizService:
 
         for q in questions:
             ans = answers_map.get(q.id)
-            _, disp_correct = get_shuffled_options(seed, q.id, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_option)
-            if ans and ans.selected_option and (
-                ans.selected_option.strip().upper() == disp_correct.upper()
-                or ans.selected_option.strip().upper() == q.correct_option.strip().upper()
-            ):
+            if quiz and getattr(quiz, "shuffle_options", True):
+                _, disp_correct = get_shuffled_options(seed, q.id, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_option)
+            else:
+                disp_correct = q.correct_option.strip().upper()
+            if ans and ans.selected_option and ans.selected_option.strip().upper() == disp_correct:
                 ans.is_correct = True
                 ans.marks_awarded = float(q.marks)
                 total_score += float(q.marks)
@@ -633,6 +668,8 @@ class PublicQuizService:
         attempt = db.query(QuizAttempt).filter(QuizAttempt.attempt_token == attempt_token).first()
         if not attempt:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Quiz attempt not found.")
+        if attempt.status == AttemptStatus.IN_PROGRESS.value:
+            raise HTTPException(status_code=409, detail="Submit the quiz before viewing results.")
 
         quiz = db.query(Quiz).filter(Quiz.id == attempt.quiz_id).first()
         questions = (
@@ -657,7 +694,7 @@ class PublicQuizService:
 
         seed = attempt.question_order_seed or 0
         questions_list = list(questions)
-        if len(questions_list) > 1:
+        if quiz and getattr(quiz, "shuffle_questions", True) and len(questions_list) > 1:
             q_rng = random.Random(seed)
             q_rng.shuffle(questions_list)
 
@@ -667,7 +704,11 @@ class PublicQuizService:
             is_correct = ans.is_correct if ans else False
             marks_awarded = ans.marks_awarded if ans else 0.0
 
-            disp_opts, disp_correct = get_shuffled_options(seed, q.id, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_option)
+            if quiz and getattr(quiz, "shuffle_options", True):
+                disp_opts, disp_correct = get_shuffled_options(seed, q.id, q.option_a, q.option_b, q.option_c, q.option_d, q.correct_option)
+            else:
+                disp_opts = {"option_a": q.option_a, "option_b": q.option_b, "option_c": q.option_c, "option_d": q.option_d}
+                disp_correct = q.correct_option.strip().upper()
 
             if selected_option is None:
                 unattempted_count += 1
