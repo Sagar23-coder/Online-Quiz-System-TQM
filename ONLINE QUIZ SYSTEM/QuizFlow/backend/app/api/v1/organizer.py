@@ -7,11 +7,15 @@ import shutil
 import tempfile
 from typing import List, Optional
 
+from pydantic import BaseModel, Field
+
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, Response, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_organizer, get_db
 from app.core.config import settings
+from app.core.upload_security import save_bounded_upload
+from app.core.request_guard import MAX_EXTRACTED_TEXT_CHARS
 from app.models.user import User, UserRole
 from app.schemas.admin import ResultListItem
 from app.schemas.quiz import (
@@ -23,7 +27,7 @@ from app.schemas.quiz import (
     QuizReportResponse,
     ShareQuizLinkResponse,
 )
-from app.services.ai_generator_service import AIGeneratorService
+from app.services.ai_generator_service import AIGeneratorService, QuestionGenerationUnavailable
 from app.services.document_extractor import DocumentExtractor
 from app.services.quiz_service import QuizService
 
@@ -210,12 +214,18 @@ def generate_quiz_with_ai(
     Generates a full quiz and questions using AI (Cloud or Local engine).
     If save_directly is True, creates the quiz and questions in the database.
     """
-    generated = AIGeneratorService.generate_quiz_from_prompt(
-        prompt=req.prompt,
-        num_questions=req.num_questions,
-        difficulty=req.difficulty,
-        topic=req.topic,
-    )
+    try:
+        generated = AIGeneratorService.generate_quiz_from_prompt(
+            prompt=req.prompt,
+            num_questions=req.num_questions,
+            difficulty=req.difficulty,
+            topic=req.topic,
+            subject=req.subject,
+        )
+    except QuestionGenerationUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     quiz_id = None
     join_code = None
@@ -266,6 +276,8 @@ def import_quiz_from_file(
     quiz_id = None
     join_code = None
     if req.save_directly:
+        if any(q.get("correct_option") not in {"A", "B", "C", "D"} for q in parsed["questions"]):
+            raise HTTPException(status_code=422, detail="Some imported questions have no answer key. Review and confirm them before saving.")
         saved_quiz = AIGeneratorService.save_quiz_to_database(
             db=db,
             quiz_data=parsed,
@@ -288,6 +300,58 @@ def import_quiz_from_file(
     )
 
 
+
+
+class ReviewedImportQuestion(BaseModel):
+    question_text: str = Field(..., min_length=3)
+    option_a: str = Field(..., min_length=1)
+    option_b: str = Field(..., min_length=1)
+    option_c: str = Field(..., min_length=1)
+    option_d: str = Field(..., min_length=1)
+    correct_option: str = Field(..., pattern="^[ABCD]$")
+    marks: int = Field(1, ge=1, le=100)
+    explanation: Optional[str] = None
+    topic: Optional[str] = "General"
+    difficulty: Optional[str] = "medium"
+    learning_objective: Optional[str] = ""
+
+
+class ReviewedImportQuiz(BaseModel):
+    title: str = Field(..., min_length=3, max_length=200)
+    description: Optional[str] = None
+    subject: Optional[str] = "General"
+    duration_minutes: int = Field(30, ge=1, le=300)
+    passing_percentage: int = Field(50, ge=1, le=100)
+    questions: List[ReviewedImportQuestion] = Field(..., min_length=1)
+
+
+@router.post(
+    "/ai/save-reviewed-quiz",
+    response_model=AIGeneratedQuizResponse,
+    summary="Save an imported quiz only after teacher-confirmed answer key review",
+)
+def save_reviewed_imported_quiz(
+    req: ReviewedImportQuiz,
+    db: Session = Depends(get_db),
+    current_organizer: User = Depends(get_current_organizer),
+):
+    payload = req.model_dump()
+    payload["source"] = "teacher_reviewed_import"
+    saved = AIGeneratorService.save_quiz_to_database(
+        db=db, quiz_data=payload, creator_id=current_organizer.id, is_public=True
+    )
+    return AIGeneratedQuizResponse(
+        title=payload["title"],
+        description=payload["description"],
+        subject=payload["subject"],
+        duration_minutes=payload["duration_minutes"],
+        passing_percentage=payload["passing_percentage"],
+        questions=payload["questions"],
+        quiz_id=saved.id,
+        join_code=saved.join_code,
+        source=payload["source"],
+    )
+
 @router.post(
     "/ai/upload-file-quiz",
     response_model=AIGeneratedQuizResponse,
@@ -307,19 +371,28 @@ async def upload_and_import_quiz_file(
     """
     filename = file.filename or "uploaded_notes.txt"
     suffix = os.path.splitext(filename)[1].lower() or ".txt"
-    allowed_exts = {".pdf", ".docx", ".dotx", ".pptx", ".ppt", ".ppsx", ".xlsx", ".xlsm", ".csv", ".tsv", ".txt", ".md", ".json", ".rtf", ".html", ".htm"}
+    allowed_exts = {".pdf", ".docx", ".dotx", ".pptx", ".ppt", ".ppsx", ".xlsx", ".xlsm", ".csv", ".tsv", ".txt", ".md", ".json", ".rtf", ".html", ".htm", ".png", ".jpg", ".jpeg", ".webp"}
     if suffix not in allowed_exts:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Unsupported file format '{suffix}'. Supported: PDF, DOCX, PPTX, XLSX, CSV, TXT, MD, JSON.",
         )
 
-    tmp = tempfile.NamedTemporaryFile(delete=False, suffix=suffix)
-    tmp_path = tmp.name
+    tmp_path = await save_bounded_upload(file, suffix)
     try:
-        with tmp as buffer:
-            shutil.copyfileobj(file.file, buffer)
-        extracted_text = DocumentExtractor.extract_text_from_file(tmp_path)
+        if suffix in {".png", ".jpg", ".jpeg", ".webp"}:
+            # OCR is only needed for images. Do not treat binary image bytes as text.
+            from app.parsers import parse_file
+            mime = "image/png" if suffix == ".png" else ("image/webp" if suffix == ".webp" else "image/jpeg")
+            try:
+                extracted_text = parse_file(tmp_path, mime)
+            except Exception as exc:
+                raise HTTPException(
+                    status_code=422,
+                    detail="Cannot read image text. Image import requires Tesseract OCR to be installed and available.",
+                ) from exc
+        else:
+            extracted_text = DocumentExtractor.extract_text_from_file(tmp_path)
     finally:
         await file.close()
         if os.path.exists(tmp_path):
@@ -328,6 +401,8 @@ async def upload_and_import_quiz_file(
             except Exception:
                 pass
 
+    if extracted_text and len(extracted_text) > MAX_EXTRACTED_TEXT_CHARS:
+        raise HTTPException(status_code=413, detail="Extracted document text exceeds safety limit.")
     if not extracted_text or len(extracted_text.strip()) < 5:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -345,6 +420,8 @@ async def upload_and_import_quiz_file(
     quiz_id = None
     join_code = None
     if save_directly:
+        if any(q.get("correct_option") not in {"A", "B", "C", "D"} for q in parsed["questions"]):
+            raise HTTPException(status_code=422, detail="Some imported questions have no answer key. Use Preview & Review to confirm correct answers before saving.")
         saved_quiz = AIGeneratorService.save_quiz_to_database(
             db=db,
             quiz_data=parsed,

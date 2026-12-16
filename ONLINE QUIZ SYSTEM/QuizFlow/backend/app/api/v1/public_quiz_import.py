@@ -7,6 +7,8 @@ from typing import List, Dict, Any
 from app.services.question_import_service import QuestionImportService
 from app.api.deps import get_current_organizer
 from app.models.user import User
+from app.core.upload_security import save_bounded_upload
+from app.services.question_import_service import QuestionImportService
 
 router = APIRouter()
 
@@ -49,24 +51,27 @@ async def upload_quiz_file(
             detail=f"Unsupported file type: {file.content_type}",
         )
 
-    # Store temporarily on disk
-    import tempfile, shutil, os
-    suffix = os.path.splitext(file.filename)[1]
-    tmp = tempfile.NamedTemporaryFile(delete=False, suffix=suffix)
+    from pathlib import Path
+    import os
+    suffix = Path(file.filename or "").suffix.lower()
+    # Bound upload size and reject suspicious document archives.
+    tmp_path = await save_bounded_upload(file, suffix)
     try:
-        with tmp as buffer:
-            shutil.copyfileobj(file.file, buffer)
-        tmp_path = tmp.name
-    finally:
-        await file.close()
-
-    try:
+        # Even preview requires ownership; never let a teacher probe another quiz.
+        from app.database.session import SessionLocal
+        with SessionLocal() as session:
+            QuestionImportService._assert_quiz_owner(session, quiz_id, user.id)
         extracted = QuestionImportService.extract_only(quiz_id, tmp_path, user.id)
-    except Exception as exc:
-        os.remove(tmp_path)
-        raise HTTPException(status_code=500, detail=str(exc))
+        if len(extracted) > 200:
+            raise HTTPException(status_code=413, detail="Too many imported questions.")
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=422, detail="Could not extract questions from this document.")
+    finally:
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
 
-    os.remove(tmp_path)
     return {"extracted": extracted, "summary": {"count": len(extracted)}}
 
 # ------------------------------------------------------------------
@@ -88,6 +93,8 @@ async def save_imported_questions(
     """
     try:
         summary = QuestionImportService.save_questions(quiz_id, payload, user.id)
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=str(exc))
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=422, detail="Unable to save reviewed questions.")
     return summary

@@ -13,6 +13,9 @@ from typing import List, Dict, Any
 
 from app.services.question_extractor import QuestionExtractor
 from app.models.question import Question
+from app.models.quiz import Quiz
+from app.models.user import User, UserRole
+from fastapi import HTTPException
 from app.database.session import SessionLocal
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -23,6 +26,8 @@ class QuestionImportService:
 
         The function does **not** write to the DB – it is used by the preview endpoint.
         """
+        with SessionLocal() as session:
+            QuestionImportService._assert_quiz_owner(session, quiz_id, user_id)
         # Determine mime type from extension (quick heuristic)
         ext = os.path.splitext(file_path)[1].lower()
         mime_map = {
@@ -61,12 +66,19 @@ class QuestionImportService:
         failed = 0
         errors: List[str] = []
         try:
+            QuestionImportService._assert_quiz_owner(session, quiz_id, user_id)
+            if len(payload) > 200:
+                raise HTTPException(status_code=413, detail="Too many questions")
             for idx, data in enumerate(payload, start=1):
                 # Basic validation – required fields
                 required = ["question_text", "option_a", "option_b", "option_c", "option_d", "correct_option"]
                 if not all(k in data and data[k] for k in required):
                     failed += 1
                     errors.append(f"Item {idx} missing required fields")
+                    continue
+                if str(data['correct_option']).upper() not in {'A','B','C','D'}:
+                    failed += 1
+                    errors.append(f"Item {idx} has invalid correct answer")
                     continue
                 question = Question(
                     quiz_id=quiz_id,
@@ -90,3 +102,11 @@ class QuestionImportService:
         finally:
             session.close()
         return {"saved": saved, "failed": failed, "errors": errors}
+
+
+    @staticmethod
+    def _assert_quiz_owner(session, quiz_id: int, user_id: int) -> None:
+        quiz = session.query(Quiz).filter(Quiz.id == quiz_id).first()
+        owner = session.query(User).filter(User.id == user_id).first()
+        if not quiz or not owner or (quiz.created_by_id != user_id and owner.role != UserRole.ADMIN.value):
+            raise HTTPException(status_code=404, detail="Quiz not found")
