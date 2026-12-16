@@ -37,7 +37,8 @@ from app.core.config import settings
 
 def _generate_code() -> str:
     chars = "".join(c for c in string.ascii_uppercase + string.digits if c not in "IO01")
-    return "QF-" + "".join(random.choices(chars, k=4))
+    import secrets
+    return "QF-" + "".join(secrets.choice(chars) for _ in range(6))
 
 
 class QuizService:
@@ -47,7 +48,8 @@ class QuizService:
             code = _generate_code()
             if not db.query(Quiz).filter(Quiz.join_code == code).first():
                 return code
-        return "QF-" + "".join(random.choices(string.ascii_uppercase + string.digits, k=6))
+        import secrets
+        return "QF-" + "".join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(8))
 
     @staticmethod
     def create_quiz(db: Session, quiz_in: QuizCreate, creator_id: int) -> QuizAdminResponse:
@@ -62,6 +64,10 @@ class QuizService:
             passing_percentage=quiz_in.passing_percentage,
             total_marks=0,
             is_published=False,
+            mode=quiz_in.mode or "exam",
+            shuffle_questions=bool(quiz_in.shuffle_questions),
+            shuffle_options=bool(quiz_in.shuffle_options),
+            result_release_policy=quiz_in.result_release_policy or "immediate",
             is_public=quiz_in.is_public,
             max_attempts=quiz_in.max_attempts,
             release_results_immediately=quiz_in.release_results_immediately,
@@ -119,6 +125,14 @@ class QuizService:
             quiz.duration_minutes = quiz_in.duration_minutes
         if quiz_in.passing_percentage is not None:
             quiz.passing_percentage = quiz_in.passing_percentage
+        if quiz_in.mode is not None:
+            quiz.mode = quiz_in.mode
+        if quiz_in.shuffle_questions is not None:
+            quiz.shuffle_questions = quiz_in.shuffle_questions
+        if quiz_in.shuffle_options is not None:
+            quiz.shuffle_options = quiz_in.shuffle_options
+        if quiz_in.result_release_policy is not None:
+            quiz.result_release_policy = quiz_in.result_release_policy
         if quiz_in.is_public is not None:
             quiz.is_public = quiz_in.is_public
         if quiz_in.max_attempts is not None:
@@ -845,14 +859,22 @@ class QuizService:
             "Submitted Date (UTC)",
         ])
 
+        def csv_safe(value):
+            # CSV quoting alone does NOT stop spreadsheet formula execution.
+            if not isinstance(value, str):
+                return value
+            if value.lstrip().startswith(('=', '+', '-', '@', '\t', '\r', '\n')):
+                return "'" + value
+            return value
+
         for a in report.attempts:
             writer.writerow([
                 a.attempt_id,
-                a.student_name,
-                a.student_class or "N/A",
-                a.student_section or "N/A",
-                a.student_email or "N/A",
-                a.student_phone or "N/A",
+                csv_safe(a.student_name),
+                csv_safe(a.student_class or "N/A"),
+                csv_safe(a.student_section or "N/A"),
+                csv_safe(a.student_email or "N/A"),
+                csv_safe(a.student_phone or "N/A"),
                 a.score_obtained,
                 a.total_marks,
                 f"{a.percentage}%",
@@ -1008,6 +1030,10 @@ class QuizService:
             duration_minutes=quiz.duration_minutes,
             passing_percentage=quiz.passing_percentage,
             total_marks=quiz.total_marks,
+            mode=quiz.mode,
+            shuffle_options=quiz.shuffle_options,
+            shuffle_questions=quiz.shuffle_questions,
+            result_release_policy=quiz.result_release_policy,
             is_published=quiz.is_published,
             join_code=quiz.join_code,
             share_token=quiz.share_token,
