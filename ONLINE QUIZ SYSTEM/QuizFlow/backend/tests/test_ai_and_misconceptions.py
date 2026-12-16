@@ -67,7 +67,7 @@ Ribosomes are the cellular machinery responsible for biological protein synthesi
     assert parsed is not None
     assert len(parsed["questions"]) == 3
     for q in parsed["questions"]:
-        assert q["correct_option"] == "A"
+        assert q["correct_option"] == ""  # Source notes lack an answer key: teacher must verify.
         assert len(q["explanation"]) > 0
 
 
@@ -86,7 +86,7 @@ def test_ai_api_endpoints(client, db_session):
 
     # Login as organizer
     from app.core.security import create_access_token
-    token = create_access_token(subject=str(org.id), role=org.role, email=org.email, name=org.full_name)
+    token = create_access_token(subject=str(org.id), role=org.role, email=org.email, name=org.full_name, password_hash=org.hashed_password)
     headers = {"Authorization": f"Bearer {token}"}
 
     # 1. Generate quiz with AI endpoint

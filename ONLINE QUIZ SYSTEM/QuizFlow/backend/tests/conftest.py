@@ -28,6 +28,13 @@ engine = create_engine(
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
+@pytest.fixture(autouse=True)
+def isolate_ai_provider_env(monkeypatch):
+    """Ensure local .env API keys never leak into offline/mocked test runs."""
+    for env_key in ("GROQ_API_KEY", "XAI_API_KEY", "GEMINI_API_KEY", "OPENAI_API_KEY"):
+        monkeypatch.delenv(env_key, raising=False)
+
+
 @pytest.fixture(scope="session", autouse=True)
 def cleanup_test_database():
     """Ensure clean start and remove test db after entire session."""
