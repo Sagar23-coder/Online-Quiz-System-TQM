@@ -11,7 +11,8 @@ from typing import Any, Dict, List, Optional
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.models.live_session import LiveSession, LiveParticipant
+from app.models.live_session import LiveSession, LiveParticipant, LiveAnswer
+from sqlalchemy.exc import IntegrityError
 from app.models.quiz import Quiz
 from app.models.question import Question
 
@@ -19,8 +20,7 @@ from app.models.question import Question
 class LiveQuizService:
     @staticmethod
     def _generate_pin() -> str:
-        chars = "".join(c for c in string.digits if c not in "01")
-        return "LIVE-" + "".join(random.choices(chars, k=4))
+        return "LIVE-" + "".join(secrets.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(6))
 
     @staticmethod
     def create_session(db: Session, teacher_id: int, quiz_id: int, mode: str = "instructor_paced") -> Dict[str, Any]:
@@ -138,7 +138,10 @@ class LiveQuizService:
         # Participant individual state
         my_stats = None
         if participant_token:
-            p_obj = db.query(LiveParticipant).filter(LiveParticipant.participant_token == participant_token).first()
+            p_obj = db.query(LiveParticipant).filter(
+                LiveParticipant.participant_token == participant_token,
+                LiveParticipant.session_id == session.id,
+            ).first()
             if p_obj:
                 my_stats = {
                     "nickname": p_obj.nickname,
@@ -208,19 +211,27 @@ class LiveQuizService:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Live session is not actively accepting answers.")
 
         part = db.query(LiveParticipant).filter(LiveParticipant.participant_token == participant_token).first()
-        if not part:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Participant token invalid.")
+        if not part or part.session_id != session.id:
+            raise HTTPException(status_code=403, detail="Participant is not a member of this session.")
 
-        question = db.query(Question).filter(Question.id == question_id, Question.quiz_id == session.quiz_id).first()
-        if not question:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Question not found.")
+        questions = db.query(Question).filter(Question.quiz_id == session.quiz_id).order_by(
+            Question.order_index.asc(), Question.id.asc()
+        ).all()
+        if not 0 <= session.current_question_index < len(questions) or questions[session.current_question_index].id != question_id:
+            raise HTTPException(status_code=409, detail="Only the current live question accepts answers.")
+        question = questions[session.current_question_index]
+        selection = selected_option.strip().upper()
+        if selection not in {"A", "B", "C", "D"}:
+            raise HTTPException(status_code=422, detail="Invalid option")
+        if db.query(LiveAnswer).filter(LiveAnswer.participant_id == part.id, LiveAnswer.question_id == question.id).first():
+            raise HTTPException(status_code=409, detail="Answer already submitted for this question.")
 
-        is_correct = (selected_option.strip().upper() == question.correct_option.strip().upper())
+        is_correct = selection == question.correct_option.strip().upper()
         points_earned = 0
         if is_correct:
-            # Gamified speed points: 600 base + up to 400 speed bonus
-            speed_bonus = max(0, int(400 * (1 - min(30.0, time_spent_sec) / 30.0)))
-            points_earned = 600 + speed_bonus
+            # Never trust client-supplied time_spent_sec for awarding bonus points.
+            # A server-timed bonus requires a persisted server question-start timestamp.
+            points_earned = 600
             part.score += points_earned
             part.streak += 1
             part.correct_count += 1
@@ -228,15 +239,24 @@ class LiveQuizService:
             part.streak = 0
 
         part.last_active_at = datetime.now(timezone.utc)
-        db.commit()
+        db.add(LiveAnswer(
+            participant_id=part.id, question_id=question.id,
+            selected_option=selection, points_earned=points_earned,
+        ))
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            raise HTTPException(status_code=409, detail="Answer already submitted for this question.")
 
         return {
             "is_correct": is_correct,
             "points_earned": points_earned,
             "total_score": part.score,
             "streak": part.streak,
-            "correct_option": question.correct_option,
-            "explanation": question.explanation,
+            # Withhold the key until the teacher has ended the live session.
+            "correct_option": None,
+            "explanation": None,
         }
 
     @staticmethod

@@ -1,5 +1,5 @@
 @echo off
-title QuizFlow One-Click Launcher
+setlocal
 cd /d "%~dp0QuizFlow"
 call START_QUIZFLOW.bat
-
+endlocal

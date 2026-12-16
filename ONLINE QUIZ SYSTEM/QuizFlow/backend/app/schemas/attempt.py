@@ -159,7 +159,7 @@ class PublicAttemptStartResponse(BaseModel):
 
 class PracticeCheckRequest(BaseModel):
     question_id: int
-    selected_option: str
+    selected_option: str = Field(..., pattern='^[ABCDabcd]$')
 
 
 class PracticeCheckResponse(BaseModel):
@@ -171,8 +171,8 @@ class PracticeCheckResponse(BaseModel):
 
 
 class IntegrityEventRequest(BaseModel):
-    event_type: str
-    client_timestamp: Optional[str] = None
+    event_type: str = Field(..., min_length=1, max_length=60)
+    client_timestamp: Optional[str] = Field(None, max_length=60)
     details: Optional[Dict[str, Any]] = None
 
 

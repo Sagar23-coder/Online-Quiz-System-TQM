@@ -16,8 +16,25 @@ def test_web_routes_serve_html_and_preserve_json_api(client):
     res_html = client.get("/", headers={"Accept": "text/html"})
     assert res_html.status_code == 200
     assert "text/html" in res_html.headers["content-type"]
-    assert "Enterprise Assessment" in res_html.text
+    assert "Create, Conduct &amp; Analyze Assessments" in res_html.text
+    assert "reference-blue-teal.css" in res_html.text
     assert "Create Teacher Account" in res_html.text
+
+    for static_path in (
+        "/static/css/design-system.css",
+        "/static/css/reference-blue-teal.css",
+        "/static/assets/3d/hero-laptop.webp",
+        "/static/assets/3d/secure-login.webp",
+        "/static/assets/3d/teacher-clipboard.webp",
+        "/static/assets/3d/quiz-builder.webp",
+        "/static/assets/3d/student-learning.webp",
+        "/static/assets/3d/results-trophy.webp",
+        "/static/assets/3d/security-shield.webp",
+        "/static/js/brand.js",
+        "/static/js/app-portal.js",
+    ):
+        rs = client.get(static_path)
+        assert rs.status_code == 200
 
     for path in ("/app", "/login", "/dashboard"):
         r = client.get(path)
@@ -43,6 +60,7 @@ def test_public_base_url_https_resolution(monkeypatch):
     assert s.get_public_base_url() == "https://online-quiz-system-tqm.onrender.com"
 
     monkeypatch.delenv("RENDER_EXTERNAL_URL", raising=False)
+    monkeypatch.setenv("TRUSTED_HOSTS", "online-quiz-system-tqm.onrender.com")
     assert s.get_public_base_url("http://online-quiz-system-tqm.onrender.com/") == "https://online-quiz-system-tqm.onrender.com"
 
 
@@ -78,13 +96,26 @@ def test_full_web_teacher_admin_and_student_workflows(client, admin_token):
         "/api/v1/organizer/ai/upload-file-quiz",
         headers=t_headers,
         files={"file": ("python_notes.txt", io.BytesIO(notes_bytes), "text/plain")},
-        data={"num_questions": "3", "difficulty": "medium", "save_directly": "true"},
+        data={"num_questions": "3", "difficulty": "medium", "save_directly": "false"},
     )
     assert upload_res.status_code == 200
     uploaded_quiz = upload_res.json()
-    quiz_id = uploaded_quiz["quiz_id"]
-    assert quiz_id is not None
+    assert uploaded_quiz["quiz_id"] is None
     assert len(uploaded_quiz["questions"]) >= 1
+    assert any(q["correct_option"] == "" for q in uploaded_quiz["questions"])
+    # Teacher reviews imported questions and supplies/approves the answer key.
+    reviewed = [{**q, "correct_option": "A"} for q in uploaded_quiz["questions"]]
+    saved_res = client.post("/api/v1/organizer/ai/save-reviewed-quiz", headers=t_headers, json={
+        "title": uploaded_quiz["title"],
+        "description": uploaded_quiz["description"],
+        "subject": uploaded_quiz["subject"],
+        "duration_minutes": uploaded_quiz["duration_minutes"],
+        "passing_percentage": uploaded_quiz["passing_percentage"],
+        "questions": reviewed,
+    })
+    assert saved_res.status_code == 200, saved_res.text
+    quiz_id = saved_res.json()["quiz_id"]
+    assert quiz_id is not None
 
     # 3. Publish & Share Link
     pub_res = client.post(f"/api/v1/quizzes/{quiz_id}/publish", headers=t_headers)

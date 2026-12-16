@@ -7,7 +7,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
-from app.core.security import decode_access_token
+from app.core.security import decode_access_token, password_auth_version
 from app.database.session import SessionLocal
 from app.models.user import User, UserRole
 
@@ -43,13 +43,25 @@ def get_current_user(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    user_id = int(payload["sub"])
+    try:
+        user_id = int(payload["sub"])
+        if user_id <= 0:
+            raise ValueError("Non-positive subject")
+    except (ValueError, TypeError, OverflowError):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid access token subject.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User associated with this token no longer exists.",
         )
+    import hmac
+    if not hmac.compare_digest(str(payload.get('av', '')), password_auth_version(user.hashed_password)):
+        raise HTTPException(status_code=401, detail="Session expired. Please sign in again.")
 
     if not user.is_active:
         raise HTTPException(
@@ -72,7 +84,13 @@ def get_optional_current_user(
         if not payload or "sub" not in payload:
             return None
         user_id = int(payload["sub"])
-        return db.query(User).filter(User.id == user_id, User.is_active == True).first()  # noqa: E712
+        user = db.query(User).filter(User.id == user_id, User.is_active == True).first()  # noqa: E712
+        if not user:
+            return None
+        import hmac
+        if not hmac.compare_digest(str(payload.get('av', '')), password_auth_version(user.hashed_password)):
+            return None
+        return user
     except Exception:
         return None
 

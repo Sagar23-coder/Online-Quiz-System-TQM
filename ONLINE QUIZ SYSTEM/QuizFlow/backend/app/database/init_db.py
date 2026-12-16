@@ -9,7 +9,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.security import get_password_hash
+from app.core.security import get_password_hash, validate_password_complexity
 from app.database.session import Base, SessionLocal, engine
 from app.models.user import User, UserRole
 
@@ -19,7 +19,8 @@ logger = logging.getLogger("quizflow.init_db")
 def _generate_join_code() -> str:
     """Generate a clean, unambiguous 6-character uppercase join code."""
     chars = "".join(c for c in string.ascii_uppercase + string.digits if c not in "IO01")
-    return "QF-" + "".join(random.choices(chars, k=4))
+    import secrets
+    return "QF-" + "".join(secrets.choice(chars) for _ in range(6))
 
 
 def apply_safe_migrations(db: Session) -> None:
@@ -234,14 +235,17 @@ def bootstrap_admin(
             )
             return False
 
-        # Check if email is already taken
+        # Never promote a pre-registered account just because its email matches a
+        # configured bootstrap address; this is an account-preclaim escalation.
+        admin_email = admin_email.strip().lower()
         user_by_email = db.query(User).filter(User.email == admin_email).first()
         if user_by_email:
-            # Upgrade existing user to admin
-            user_by_email.role = UserRole.ADMIN.value
-            db.commit()
-            logger.info("Upgraded existing user to admin role: %s", admin_email)
-            return True
+            logger.error("Administrator bootstrap refused: configured email already belongs to an account.")
+            return False
+        strong, _ = validate_password_complexity(admin_password)
+        if not strong or len(admin_password) < 12 or len(admin_password) > 128:
+            logger.error("Administrator bootstrap refused: password must be 12-128 characters with letters and digits/symbols.")
+            return False
 
         admin_user = User(
             email=admin_email,

@@ -174,15 +174,16 @@ class OrganizerDashboardStats(BaseModel):
 
 # AI & File Generation Schemas
 class AIGenerateQuizRequest(BaseModel):
-    prompt: str = Field(..., min_length=3, max_length=1500)
+    prompt: str = Field(..., min_length=2, max_length=1500)
     num_questions: int = Field(5, ge=1, le=20)
     difficulty: str = Field("medium")
     topic: Optional[str] = None
+    subject: Optional[str] = None  # Optional explicit academic discipline (backward compatible)
     save_directly: bool = False
 
 
 class AIImportFileQuizRequest(BaseModel):
-    file_content: str = Field(..., min_length=5)
+    file_content: str = Field(..., min_length=5, max_length=300000)
     filename: str = Field(..., min_length=1)
     num_questions: int = Field(5, ge=1, le=20)
     difficulty: str = Field("medium")

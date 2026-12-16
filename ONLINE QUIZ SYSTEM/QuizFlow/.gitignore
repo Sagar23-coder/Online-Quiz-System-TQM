@@ -27,6 +27,7 @@ secrets.json
 *.db
 *.sqlite
 *.sqlite3
+*.sqlite-journal
 *.db-journal
 *.db-wal
 *.db-shm

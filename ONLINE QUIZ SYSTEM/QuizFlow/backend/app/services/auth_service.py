@@ -131,6 +131,7 @@ class AuthService:
             role=user.role,
             email=user.email,
             name=user.full_name,
+            password_hash=user.hashed_password,
         )
 
         AuditService.log(
@@ -171,10 +172,11 @@ class AuthService:
                 raise HTTPException(status_code=400, detail="Current password is required to change password.")
             if not verify_password(profile_in.current_password, user.hashed_password):
                 raise HTTPException(status_code=400, detail="Current password verification failed.")
-            if len(profile_in.new_password) < 6:
-                raise HTTPException(status_code=400, detail="New password must be at least 6 characters long.")
-            if profile_in.confirm_new_password and profile_in.new_password != profile_in.confirm_new_password:
-                raise HTTPException(status_code=400, detail="New password and confirm password do not match.")
+            valid, reason = validate_password_complexity(profile_in.new_password)
+            if not valid or len(profile_in.new_password) > 128:
+                raise HTTPException(status_code=400, detail=reason if not valid else "Password exceeds maximum length.")
+            if not profile_in.confirm_new_password or profile_in.new_password != profile_in.confirm_new_password:
+                raise HTTPException(status_code=400, detail="New password and confirmation must match.")
             user.hashed_password = get_password_hash(profile_in.new_password)
             updated_fields.append("password")
 

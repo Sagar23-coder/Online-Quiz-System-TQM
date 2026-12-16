@@ -14,6 +14,8 @@ from app.api.deps import (
     get_optional_current_user,
 )
 from app.models.user import User, UserRole
+from app.models.quiz import Quiz
+from app.models.question import Question
 from app.schemas.quiz import (
     JoinCodeRequest,
     QuizAdminResponse,
@@ -113,36 +115,34 @@ def create_quiz(
     response_model=QuizDetailStudentResponse,
     summary="Get quiz instructions/details",
 )
-def get_quiz_details(quiz_id: int, db: Session = Depends(get_db)):
-    """
-    Returns basic quiz metadata, duration, passing percentage, and instructions.
-    """
-    quizzes = QuizService.get_student_quizzes(db)
-    for q in quizzes:
-        if q.id == quiz_id:
-            return q
-
-    # Check if admin/organizer is requesting a draft
-    admin_quizzes = QuizService.get_admin_quizzes(db)
-    for q in admin_quizzes:
-        if q.id == quiz_id:
-            return QuizDetailStudentResponse(
-                id=q.id,
-                title=q.title,
-                description=q.description,
-                instructions=q.instructions,
-                duration_minutes=q.duration_minutes,
-                passing_percentage=q.passing_percentage,
-                total_marks=q.total_marks,
-                question_count=q.question_count,
-                join_code=q.join_code,
-                is_public=q.is_public,
-                creator_name=q.creator_name,
-                max_attempts=q.max_attempts,
-                results_released=q.results_released,
-            )
-
-    raise HTTPException(status_code=404, detail="Quiz not found")
+def get_quiz_details(
+    quiz_id: int,
+    db: Session = Depends(get_db),
+    current_user: Optional[User] = Depends(get_optional_current_user),
+):
+    """Prevent anonymous discovery of draft/private quiz metadata and join codes."""
+    quiz = db.query(Quiz).filter(Quiz.id == quiz_id).first()
+    if not quiz:
+        raise HTTPException(status_code=404, detail="Quiz not found")
+    is_owner = bool(current_user and (current_user.role == UserRole.ADMIN.value or current_user.id == quiz.created_by_id))
+    if not is_owner and (not quiz.is_published or not quiz.is_public or quiz.is_disabled):
+        raise HTTPException(status_code=404, detail="Quiz not found")
+    teacher = db.query(User).filter(User.id == quiz.created_by_id).first()
+    return QuizDetailStudentResponse(
+        id=quiz.id,
+        title=quiz.title,
+        description=quiz.description,
+        instructions=quiz.instructions,
+        duration_minutes=quiz.duration_minutes,
+        passing_percentage=quiz.passing_percentage,
+        total_marks=quiz.total_marks,
+        question_count=db.query(Question).filter(Question.quiz_id == quiz.id).count(),
+        join_code=quiz.join_code if is_owner else None,
+        is_public=quiz.is_public,
+        creator_name=teacher.full_name if teacher else "Instructor",
+        max_attempts=quiz.max_attempts,
+        results_released=quiz.results_released,
+    )
 
 
 @router.put(

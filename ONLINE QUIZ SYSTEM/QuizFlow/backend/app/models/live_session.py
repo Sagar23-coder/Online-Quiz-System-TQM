@@ -44,3 +44,16 @@ class LiveParticipant(Base):
 
     # Relationships
     session = relationship("LiveSession", back_populates="participants")
+
+
+class LiveAnswer(Base):
+    """One immutable scored answer per participant and question (prevents score farming)."""
+    __tablename__ = "live_answers"
+    __table_args__ = (__import__("sqlalchemy").UniqueConstraint("participant_id", "question_id", name="uq_live_participant_question"),)
+
+    id = Column(Integer, primary_key=True)
+    participant_id = Column(Integer, ForeignKey("live_participants.id", ondelete="CASCADE"), nullable=False, index=True)
+    question_id = Column(Integer, ForeignKey("questions.id", ondelete="CASCADE"), nullable=False)
+    selected_option = Column(String(1), nullable=False)
+    points_earned = Column(Integer, default=0, nullable=False)
+    submitted_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
