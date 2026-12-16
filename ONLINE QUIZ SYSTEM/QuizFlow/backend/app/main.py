@@ -6,13 +6,16 @@ import re
 import time
 from contextlib import asynccontextmanager
 
+from pathlib import Path
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api.v1.api import api_router
 from app.core.config import settings
+from app.core.request_guard import SecurityRequestGuard
 from app.database.init_db import bootstrap_admin, init_db
 
 # Configure logging
@@ -63,6 +66,9 @@ _install_token_log_filter()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     _install_token_log_filter()
+    import os
+    if settings.ENVIRONMENT.lower() in {"prod", "production"} and len(os.getenv("SECRET_KEY", "")) < 32:
+        raise RuntimeError("Production SECRET_KEY must be a persistent, random secret of at least 32 characters")
     # Startup: Ensure database tables are created
     logger.info("Initializing database...")
     init_db()
@@ -78,43 +84,46 @@ app = FastAPI(
     title=settings.PROJECT_NAME,
     description="Professional Online Quiz & Assessment Platform API",
     version="1.0.0",
-    docs_url="/docs",
-    redoc_url="/redoc",
-    openapi_url=f"{settings.API_V1_STR}/openapi.json",
+    docs_url=None if settings.ENVIRONMENT.lower() in {"prod", "production"} else "/docs",
+    redoc_url=None if settings.ENVIRONMENT.lower() in {"prod", "production"} else "/redoc",
+    openapi_url=None if settings.ENVIRONMENT.lower() in {"prod", "production"} else f"{settings.API_V1_STR}/openapi.json",
     lifespan=lifespan,
 )
 
+# Applied at ASGI level to bound request bodies and costly public endpoints.
+app.add_middleware(SecurityRequestGuard)
+
 # CORS Middleware
 origins = settings.BACKEND_CORS_ORIGINS
-if "*" in origins:
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=["*"],
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
-else:
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=origins,
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
+# Browser portals and APIs are served from the same origin. Explicitly configured
+# development origins may use CORS; never pair wildcard with credentials.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[origin for origin in origins if origin != "*"],
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Accept", "X-Request-ID"],
+)
 
 
 # Security Headers and Request Tracing Middleware
 @app.middleware("http")
 async def add_security_headers(request: Request, call_next):
     import secrets
-    correlation_id = request.headers.get("X-Request-ID") or secrets.token_hex(8)
+    correlation_id = secrets.token_hex(8)
     response = await call_next(request)
     response.headers["X-Request-ID"] = correlation_id
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
-    response.headers["X-XSS-Protection"] = "1; mode=block"
-    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+    response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+    response.headers["X-XSS-Protection"] = "0"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Content-Security-Policy"] = "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+    if request.url.path.startswith(("/api/", "/quiz/", "/live")) or request.url.path in ("/login", "/dashboard", "/app"):
+        response.headers["Cache-Control"] = "no-store"
+    if request.url.scheme == "https" and settings.ENVIRONMENT.lower() in {"prod", "production"}:
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     response.headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=()"
     return response
 
@@ -170,7 +179,9 @@ def _serve_template(filename: str, fallback_html: str) -> HTMLResponse:
 @app.get("/", tags=["Root"])
 def root(request: Request):
     accept = request.headers.get("accept", "")
-    if "text/html" in accept:
+    # The redesigned local launcher uses a dedicated query parameter so that
+    # even clients without an explicit Accept: text/html see the web UI.
+    if "text/html" in accept or request.query_params.get("quizflow_design") == "midnight-teal":
         return _serve_template(
             "web_app.html",
             "<h3>QuizFlow 2.0</h3><p>Web application loading...</p>",
@@ -250,7 +261,11 @@ def readiness_probe():
         db.close()
 
 
-# Include API Routers
+# Include API Routers & Static Assets
+_STATIC_DIR = Path(__file__).resolve().parent / "static"
+_STATIC_DIR.mkdir(parents=True, exist_ok=True)
+app.mount("/static", StaticFiles(directory=str(_STATIC_DIR)), name="static")
+
 app.include_router(api_router, prefix=settings.API_V1_STR)
 
 
